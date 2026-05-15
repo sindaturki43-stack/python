@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Facture {{ facture.numero_facture }}</title>
+    <style>
+        @page {
+            size: a4;
+            margin: 2cm;
+        }
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 20px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .promo-badge {
+            background: #28a745;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            display: inline-block;
+            margin-top: 5px;
+            margin-left: 10px;
+        }
+        
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .info-card {
+            flex: 1;
+        }
+        .info-card h4 {
+            font-size: 11px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .info-card p {
+            margin: 3px 0;
+            font-size: 10px;
+            color: #4a5568;
+        }
+        .info-card .bold {
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .produits {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .produits th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        .produits td {
+            border-bottom: 1px solid #ddd;
+            padding: 8px;
+        }
+        .produits td:last-child {
+            text-align: right;
+        }
+        .produits th:last-child {
+            text-align: right;
+        }
+        
+        .total {
+            margin-top: 30px;
+            text-align: right;
+        }
+        .total table {
+            width: 320px;
+            margin-left: auto;
+        }
+        .total td {
+            padding: 6px;
+        }
+        .total-line {
+            border-top: 1px solid #ddd;
+            font-weight: bold;
+        }
+        .reduction-line {
+            color: #28a745;
+        }
+        
+        .promo-section {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .promo-section h4 {
+            margin: 0 0 5px 0;
+            color: #155724;
+            font-size: 11px;
+        }
+        .promo-section p {
+            margin: 0;
+            font-size: 11px;
+            color: #155724;
+        }
+        
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+        .client-signature {
+            width: 250px;
+        }
+        .client-signature .line {
+            border-top: 1px solid #333;
+            margin-top: 30px;
+            padding-top: 5px;
+            font-size: 9px;
+            text-align: center;
+        }
+        .stamp-box {
+            text-align: center;
+        }
+        .stamp {
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .stamp-date {
+            font-size: 9px;
+            color: #999;
+            margin-top: 8px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 9px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+        .company-info {
+            margin-top: 15px;
+            font-size: 9px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .payment-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        .payment-box h4 {
+            margin: 0 0 8px 0;
+            color: #667eea;
+            font-size: 11px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-success {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">STOCKFLOW</div>
+    <div class="title">FACTURE</div>
+    <div class="badge">Document valant facture</div>
+    {% if reduction > 0 %}
+    <div class="promo-badge">🎉 Code promo appliqué</div>
+    {% endif %}
+</div>
+
+<div class="info-section">
+    <div class="info-card">
+        <h4>EMETTEUR</h4>
+        <p class="bold">StockFlow SAS</p>
+        <p>123 Avenue de la Gestion</p>
+        <p>75001 Paris, France</p>
+        <p>Tel: +33 (0)1 23 45 67 89</p>
+        <p>Email: finance@stockflow.com</p>
+    </div>
+    <div class="info-card">
+        <h4>DESTINATAIRE</h4>
+        <p class="bold">{{ utilisateur.username }}</p>
+        <p>{{ utilisateur.email }}</p>
+        <p>Client depuis le {{ utilisateur.date_joined|date:"d/m/Y" }}</p>
+    </div>
+    <div class="info-card">
+        <h4>DETAILS FACTURE</h4>
+        <p><strong>N° Facture :</strong> {{ facture.numero_facture }}</p>
+        <p><strong>Date d'emission :</strong> {{ facture.date_creation|date:"d/m/Y H:i" }}</p>
+        <p><strong>Mode de paiement :</strong> Carte bancaire (Stripe)</p>
+    </div>
+</div>
+
+{% if reduction > 0 %}
+<div class="promo-section">
+    <h4>🏷️ Code promotionnel appliqué</h4>
+    <p><strong>Code :</strong> {{ code_promo_code|default:"-" }} &nbsp;&nbsp;|&nbsp;&nbsp; 
+    <strong>Réduction :</strong> - {{ reduction|floatformat:2 }} €</p>
+    <p>Ce code a été appliqué avec succès sur votre commande.</p>
+</div>
+{% endif %}
+
+<h3>Detail des produits</h3>
+
+<table class="produits">
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Reference</th>
+            <th class="text-center">Quantite</th>
+            <th class="text-right">Prix unitaire (€)</th>
+            <th class="text-right">Total (€)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for produit in produits %}
+        <tr>
+            <td><strong>{{ produit.nom }}</strong></a></a></td>
+            <td>STK-{{ forloop.counter|stringformat:"04d" }}</a></a></td>
+            <td class="text-center">{{ produit.quantite }}</a></a></td>
+            <td class="text-right">{{ produit.prix_unitaire|floatformat:2 }} €</a></a></td>
+            <td class="text-right"><strong>{{ produit.sous_total|floatformat:2 }} €</strong></a></a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+ </a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></table>
+
+<div class="total">
+    <table>
+        <tr>
+            <td>Sous-total HT :</a></a></td>
+            <td class="text-right">{{ total_initial|default:sous_total|floatformat:2 }} €</a></a></td>
+        </tr>
+        {% if reduction > 0 %}
+        <tr class="reduction-line">
+            <td><strong>Réduction (code promo) :</strong></a></a></td>
+            <td class="text-right text-success"><strong>- {{ reduction|floatformat:2 }} €</strong></a></a></td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td>Total après réduction :</a></a></td>
+            <td class="text-right">{{ sous_total|floatformat:2 }} €</a></a></td>
+        </tr>
+        <tr>
+            <td>TVA (20%) :</a></a></td>
+            <td class="text-right">{{ tva|floatformat:2 }} €</a></a></td>
+        </tr>
+        <tr class="total-line">
+            <td><strong>TOTAL TTC :</strong></a></a></td>
+            <td class="text-right"><strong>{{ total|floatformat:2 }} €</strong></a></a></td>
+        </tr>
+     </a></a></a></a></a></a></a></a></table>
+</div>
+
+<div class="payment-box">
+    <h4>Paiement securise</h4>
+    <p><strong>Transaction Stripe :</strong> {{ facture.paiement.stripe_payment_intent_id|default:"STRIPE-ONLINE-PAYMENT" }}</p>
+    <p>Paiement confirme le {{ facture.date_creation|date:"d/m/Y H:i" }}</p>
+    {% if reduction > 0 %}
+    <p><strong>💰 Montant économisé :</strong> {{ reduction|floatformat:2 }} €</p>
+    {% endif %}
+</div>
+
+<div class="signature-section">
+    <div class="client-signature">
+        <div class="line">
+            Signature du client<br>
+            Bon pour accord
+        </div>
+    </div>
+    <div class="stamp-box">
+        <div class="stamp">
+            STOCKFLOW CERTIFIED
+        </div>
+        <div class="stamp-date">
+            Cachet electronique - {{ facture.date_creation|date:"d/m/Y" }}
+        </div>
+    </div>
+</div>
+
+<div class="company-info">
+    <strong>StockFlow SAS</strong><br>
+    Capital social : 10 000 € - RCS Paris 123 456 789<br>
+    N° TVA : FR12345678900<br>
+    Siege social : 123 Avenue de la Gestion, 75001 Paris
+</div>
+
+<div class="footer">
+    <p>Merci pour votre confiance !</p>
+    <p>StockFlow - Gestion intelligente des stocks perissables</p>
+    <p>Cette facture a ete generee automatiquement et fait foi.</p>
+</div>
+
+</body>
+</html>

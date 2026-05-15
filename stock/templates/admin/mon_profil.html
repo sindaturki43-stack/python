@@ -1,0 +1,69 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-4 pb-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h4 class="mb-0"><i class="fas fa-user-cog me-2 text-primary"></i> Mon profil (Administrateur)</h4>
+                <p class="text-muted small mt-1 mb-0">Vos informations personnelles</p>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'admin_modifier_profil' %}" class="btn btn-outline-primary rounded-pill">
+                    <i class="fas fa-edit"></i> Modifier le profil
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Nom d'utilisateur</label>
+                <p class="fw-bold mb-0">{{ user.username }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Email</label>
+                <p class="fw-bold mb-0">{{ user.email }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Nom</label>
+                <p class="fw-bold mb-0">{{ profil.nom|default:user.last_name|default:"Non renseigné" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Prénom</label>
+                <p class="fw-bold mb-0">{{ profil.prenom|default:user.first_name|default:"Non renseigné" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">CIN</label>
+                <p class="fw-bold mb-0">{{ profil.cin|default:"Non renseigné" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Téléphone</label>
+                <p class="fw-bold mb-0">{{ profil.telephone|default:"Non renseigné" }}</p>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label class="text-muted small fw-bold">Adresse</label>
+                <p class="fw-bold mb-0">{{ profil.adresse|default:"Non renseignée" }}</p>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Date d'inscription</label>
+                <p class="fw-bold mb-0">{{ user.date_joined|date:"d/m/Y H:i" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Dernière connexion</label>
+                <p class="fw-bold mb-0">{{ user.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small fw-bold">Statut</label>
+                <p class="fw-bold mb-0">
+                    <span class="badge bg-danger">Administrateur</span>
+                    {% if user.is_superuser %}
+                    <span class="badge bg-warning text-dark">Super utilisateur</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}  

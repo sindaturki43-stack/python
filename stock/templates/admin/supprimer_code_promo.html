@@ -1,0 +1,35 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0"><i class="fas fa-trash-alt me-2 text-danger"></i> Supprimer le code promo</h5>
+                <p class="text-muted small mb-0 mt-1">Action irréversible</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body text-center py-5">
+        <i class="fas fa-exclamation-triangle text-warning fa-4x mb-4 d-block"></i>
+        
+        <h4 class="mb-3">Êtes-vous vraiment sûr ?</h4>
+        
+        <p class="text-muted mb-4">
+            Vous allez supprimer définitivement le code promo 
+            <strong class="text-danger">{{ code_promo.code }}</strong>.
+        </p>
+        
+        <form method="POST" class="mt-4">
+            {% csrf_token %}
+            <a href="{% url 'admin_codes_promo' %}" class="btn btn-secondary rounded-pill px-4">
+                <i class="fas fa-arrow-left me-1"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-danger rounded-pill px-4">
+                <i class="fas fa-trash me-1"></i> Confirmer la suppression
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

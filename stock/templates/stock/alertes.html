@@ -1,0 +1,37 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="card-modern p-4">
+    <h3 class="mb-4"><i class="fas fa-bell"></i> Alertes d'expiration</h3>
+    <hr>
+    
+    {% if produits_alertes %}
+        {% for produit in produits_alertes %}
+        <div class="alert alert-warning alert-card mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">{{ produit.nom }}</h5>
+                    <p class="mb-0">
+                        <small>
+                            <i class="fas fa-calendar-alt"></i> Expire le : {{ produit.date_expiration|date:"d/m/Y" }}
+                            <br>
+                            <i class="fas fa-hourglass-half"></i> {{ produit.message }}
+                        </small>
+                    </p>
+                </div>
+                <div>
+                    <span class="badge-proche">
+                        <i class="fas fa-clock"></i> Alerte
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+            <h4 class="text-muted">Aucune alerte</h4>
+            <p>Tous vos produits sont dans les délais !</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

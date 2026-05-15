@@ -1,0 +1,449 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Cartes de statistiques modernes -->
+    <div class="stats-grid mb-5">
+        <div class="stat-card shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase">Utilisateurs</span>
+                    <h2 class="mb-0 fw-bold text-primary">{{ total_users }}</h2>
+                </div>
+                <div class="icon-circle bg-primary-light">
+                    <i class="fas fa-users fa-2x text-primary"></i>
+                </div>
+            </div>
+            <div class="mt-2">
+                <small class="text-success">
+                    <i class="fas fa-chart-line"></i> +{{ total_users|default:"0" }} total
+                </small>
+            </div>
+        </div>
+        
+        <div class="stat-card shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase">Produits</span>
+                    <h2 class="mb-0 fw-bold text-success">{{ total_products }}</h2>
+                </div>
+                <div class="icon-circle bg-success-light">
+                    <i class="fas fa-boxes fa-2x text-success"></i>
+                </div>
+            </div>
+            <div class="mt-2">
+                <small class="text-muted">
+                    <i class="fas fa-cube"></i> en stock
+                </small>
+            </div>
+        </div>
+        
+        <div class="stat-card shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase">Chiffre d'affaires</span>
+                    <h2 class="mb-0 fw-bold text-warning">{{ total_paiements|floatformat:0 }} €</h2>
+                </div>
+                <div class="icon-circle bg-warning-light">
+                    <i class="fas fa-euro-sign fa-2x text-warning"></i>
+                </div>
+            </div>
+            <div class="mt-2">
+                <small class="text-success">
+                    <i class="fas fa-chart-line"></i> total encaissé
+                </small>
+            </div>
+        </div>
+        
+        <div class="stat-card shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase">Catégories</span>
+                    <h2 class="mb-0 fw-bold text-info">{{ total_categories }}</h2>
+                </div>
+                <div class="icon-circle bg-info-light">
+                    <i class="fas fa-tags fa-2x text-info"></i>
+                </div>
+            </div>
+            <div class="mt-2">
+                <small class="text-muted">
+                    <i class="fas fa-folder"></i> disponibles
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demandes d'espace en attente (Nouvelle section) -->
+    {% if demandes_espace_attente %}
+    <div class="card border-0 shadow-lg rounded-4 mb-4 overflow-hidden">
+        <div class="card-header bg-gradient-warning text-white border-0 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fas fa-warehouse me-2"></i> Demandes d'ajout d'espace
+                    <span class="badge bg-light text-dark ms-2 rounded-pill">{{ demandes_espace_attente|length }}</span>
+                </h5>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr class="text-uppercase small">
+                            <th class="px-4 py-3">Utilisateur</th>
+                            <th class="py-3">Places demandées</th>
+                            <th class="py-3">Remarque</th>
+                            <th class="py-3">Date de demande</th>
+                            <th class="px-4 py-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for demande in demandes_espace_attente %}
+                        <tr>
+                            <td class="px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-warning-light rounded-circle me-2">
+                                        <i class="fas fa-user fa-sm text-warning"></i>
+                                    </div>
+                                    <strong>{{ demande.utilisateur.username }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ demande.utilisateur.email }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary rounded-pill px-3 py-2">
+                                    <i class="fas fa-plus-circle me-1"></i> +{{ demande.places_demandees }} places
+                                </span>
+                            </td>
+                            <td>
+                                {% if demande.remarque %}
+                                    <small class="text-muted">{{ demande.remarque }}</small>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Aucune remarque</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ demande.date_demande|date:"d/m/Y H:i" }}</small>
+                            </td>
+                            <td class="px-4 text-center">
+                                <form method="post" action="{% url 'traiter_demande_espace' %}" style="display:inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="demande_id" value="{{ demande.id }}">
+                                    <button type="submit" name="action" value="confirmer" class="btn btn-sm btn-success rounded-pill px-3 me-2">
+                                        <i class="fas fa-check me-1"></i> Confirmer
+                                    </button>
+                                    <button type="submit" name="action" value="refuser" class="btn btn-sm btn-danger rounded-pill px-3">
+                                        <i class="fas fa-times me-1"></i> Refuser
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-light border rounded-4 mb-4 text-center">
+        <i class="fas fa-check-circle text-success me-2"></i>
+        Aucune demande d'espace en attente.
+    </div>
+    {% endif %}
+
+    <!-- Demandes d'espace déjà traitées -->
+    {% if demandes_espace_traitees %}
+    <div class="card border-0 shadow-lg rounded-4 mb-4 overflow-hidden">
+        <div class="card-header bg-gradient-secondary text-white border-0 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fas fa-history me-2"></i> Demandes traitées
+                </h5>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr class="text-uppercase small">
+                            <th class="px-4 py-3">Utilisateur</th>
+                            <th class="py-3">Places</th>
+                            <th class="py-3">Statut</th>
+                            <th class="py-3">Date demande</th>
+                            <th class="py-3">Date traitement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for demande in demandes_espace_traitees %}
+                        <tr>
+                            <td class="px-4">
+                                <strong>{{ demande.utilisateur.username }}</strong>
+                            </td>
+                            <td>{{ demande.places_demandees }} places</td>
+                            <td>
+                                {% if demande.statut == 'confirmee' %}
+                                    <span class="badge bg-success rounded-pill px-3">
+                                        <i class="fas fa-check me-1"></i> Confirmée
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger rounded-pill px-3">
+                                        <i class="fas fa-times me-1"></i> Refusée
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td><small>{{ demande.date_demande|date:"d/m/Y H:i" }}</small></td>
+                            <td><small>{{ demande.date_traitement|date:"d/m/Y H:i"|default:"-" }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tableaux avec design amélioré -->
+    <div class="row g-4">
+        <!-- Derniers utilisateurs -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-primary text-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="fas fa-users me-2"></i> Derniers utilisateurs
+                        </h5>
+                        <a href="{% url 'admin_utilisateurs' %}" class="btn btn-sm btn-light rounded-pill">
+                            Voir tout <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr class="text-uppercase small">
+                                    <th class="px-4 py-3">Nom</th>
+                                    <th class="py-3">Email</th>
+                                    <th class="py-3">Date</th>
+                                    <th class="px-4 py-3 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in derniers_utilisateurs %}
+                                <tr>
+                                    <td class="px-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary-light rounded-circle me-2">
+                                                <i class="fas fa-user fa-sm text-primary"></i>
+                                            </div>
+                                            <strong>{{ u.username }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>{{ u.email }}</td>
+                                    <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+                                    <td class="px-4 text-center">
+                                        <a href="{% url 'admin_utilisateur_detail' u.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <i class="fas fa-eye me-1"></i> Voir
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="fas fa-users fa-3x mb-3 opacity-25"></i>
+                                        <p>Aucun utilisateur</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Derniers produits -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-success text-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="fas fa-boxes me-2"></i> Derniers produits
+                        </h5>
+                        <a href="{% url 'admin_produits' %}" class="btn btn-sm btn-light rounded-pill">
+                            Voir tout <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr class="text-uppercase small">
+                                    <th class="px-4 py-3">Produit</th>
+                                    <th class="py-3">Utilisateur</th>
+                                    <th class="py-3 text-center">Quantité</th>
+                                    <th class="px-4 py-3 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in derniers_produits %}
+                                <tr>
+                                    <td class="px-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="product-badge me-2">
+                                                📦
+                                            </div>
+                                            <strong>{{ p.nom }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark rounded-pill">
+                                            <i class="fas fa-user me-1"></i> {{ p.utilisateur.username }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success rounded-pill px-3">
+                                            x{{ p.quantite }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 text-center">
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDelete({{ p.id }})">
+                                            <i class="fas fa-trash me-1"></i> Suppr
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="fas fa-boxes fa-3x mb-3 opacity-25"></i>
+                                        <p>Aucun produit</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styles supplémentaires pour un design moderne */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .stat-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    }
+    
+    .icon-circle {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .bg-primary-light {
+        background-color: rgba(13, 110, 253, 0.1);
+    }
+    
+    .bg-success-light {
+        background-color: rgba(25, 135, 84, 0.1);
+    }
+    
+    .bg-warning-light {
+        background-color: rgba(255, 193, 7, 0.1);
+    }
+    
+    .bg-info-light {
+        background-color: rgba(13, 202, 240, 0.1);
+    }
+    
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .bg-gradient-secondary {
+        background: linear-gradient(135deg, #757F9A 0%, #D7DDE8 100%);
+    }
+    
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .product-badge {
+        font-size: 1.2rem;
+    }
+    
+    .table th, .table td {
+        vertical-align: middle;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(0,0,0,0.02);
+        transition: background-color 0.2s ease;
+    }
+    
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12) !important;
+    }
+    
+    .btn-outline-primary, .btn-outline-danger {
+        transition: all 0.2s ease;
+    }
+    
+    .btn-outline-primary:hover {
+        transform: translateY(-1px);
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .table th, .table td {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+
+<script>
+    function confirmDelete(productId) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+            window.location.href = "{% url 'admin_supprimer_produit' 0 %}".replace('0', productId);
+        }
+    }
+</script>
+{% endblock %}

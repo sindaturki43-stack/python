@@ -1,0 +1,90 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-3">
+            <h4 class="mb-0"><i class="fas fa-edit me-2 text-primary"></i> Modifier mon profil</h4>
+            <p class="text-muted small mt-1 mb-0">Modifiez vos informations (CIN et email non modifiables)</p>
+        </div>
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nom</label>
+                        <input type="text" name="nom" class="form-control" value="{{ profil.nom }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Prénom</label>
+                        <input type="text" name="prenom" class="form-control" value="{{ profil.prenom }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">CIN</label>
+                        <input type="text" class="form-control" value="{{ profil.cin }}" disabled readonly style="background-color: #e9ecef;">
+                        <small class="text-muted">Le CIN ne peut pas être modifié</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ request.user.email }}" disabled readonly style="background-color: #e9ecef;">
+                        <small class="text-muted">L'email ne peut pas être modifié</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" name="telephone" class="form-control" value="{{ profil.telephone }}">
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Adresse</label>
+                        <textarea name="adresse" class="form-control" rows="2">{{ profil.adresse }}</textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Secteur d'activité</label>
+                        <select name="secteur" class="form-select">
+                            <option value="particulier" {% if profil.secteur == 'particulier' %}selected{% endif %}>Particulier</option>
+                            <option value="professionnel" {% if profil.secteur == 'professionnel' %}selected{% endif %}>Professionnel</option>
+                            <option value="entreprise" {% if profil.secteur == 'entreprise' %}selected{% endif %}>Entreprise</option>
+                            <option value="restaurant" {% if profil.secteur == 'restaurant' %}selected{% endif %}>Restaurant</option>
+                            <option value="commerce" {% if profil.secteur == 'commerce' %}selected{% endif %}>Commerce</option>
+                            <option value="autre" {% if profil.secteur == 'autre' %}selected{% endif %}>Autre</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Type de produits</label>
+                        <select name="type_produit_prefere" class="form-select" id="typeProduit">
+                            <option value="fruits_legumes" {% if profil.type_produit_prefere == 'fruits_legumes' %}selected{% endif %}>Fruits et Légumes</option>
+                            <option value="produits_laitiers" {% if profil.type_produit_prefere == 'produits_laitiers' %}selected{% endif %}>Produits laitiers</option>
+                            <option value="viandes_poissons" {% if profil.type_produit_prefere == 'viandes_poissons' %}selected{% endif %}>Viandes et Poissons</option>
+                            <option value="epicerie" {% if profil.type_produit_prefere == 'epicerie' %}selected{% endif %}>Épicerie salée</option>
+                            <option value="surgeles" {% if profil.type_produit_prefere == 'surgeles' %}selected{% endif %}>Surgelés</option>
+                            <option value="autres" {% if profil.type_produit_prefere == 'autres' %}selected{% endif %}>Autres</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12 mb-3" id="autreTypeDiv" style="display: {% if profil.type_produit_prefere == 'autres' %}block{% else %}none{% endif %};">
+                        <label class="form-label">Précisez votre type de produit</label>
+                        <input type="text" name="type_produit_manuel" class="form-control" value="{{ profil.type_produit_manuel }}">
+                    </div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Enregistrer les modifications</button>
+                    <a href="{% url 'mon_profil' %}" class="btn btn-secondary rounded-pill px-4">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const typeSelect = document.getElementById('typeProduit');
+    const autreDiv = document.getElementById('autreTypeDiv');
+    
+    function toggleAutre() {
+        if (typeSelect.value === 'autres') {
+            autreDiv.style.display = 'block';
+        } else {
+            autreDiv.style.display = 'none';
+        }
+    }
+    
+    typeSelect.addEventListener('change', toggleAutre);
+    toggleAutre();
+</script>
+{% endblock %}

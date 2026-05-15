@@ -1,0 +1,81 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h4 class="mb-0">Mes produits en stock</h4>
+                    <p class="text-muted small mt-1 mb-0">Produits stockes avec succes apres paiement</p>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'ajouter_produit' %}" class="btn btn-primary rounded-pill px-4">
+                        Ajouter un produit
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        {% if produits %}
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produit</th>
+                            <th>Reference</th>
+                            <th class="text-center">Quantite</th>
+                            <th>Date achat</th>
+                            <th>Date expiration</th>
+                            <th class="text-center">Jours restants</th>
+                            <th class="text-center">Statut</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produit in produits %}
+                        <tr>
+                            <td><strong>{{ produit.nom }}</strong></td>
+                            <td><code>STK-{{ produit.id|stringformat:"04d" }}</code></td>
+                            <td class="text-center">{{ produit.quantite }}</td>
+                            <td>{{ produit.date_achat|date:"d/m/Y" }}</td>
+                            <td>{{ produit.date_expiration|date:"d/m/Y" }}</td>
+                            <td class="text-center">
+                                {% if produit.est_expire %}
+                                    Expire
+                                {% elif produit.est_proche_expiration %}
+                                    {{ produit.jours_restants }} j
+                                {% else %}
+                                    {{ produit.jours_restants }} j
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if produit.est_expire %}
+                                    Expire
+                                {% elif produit.est_proche_expiration %}
+                                    Bientot
+                                {% else %}
+                                    Valide
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                
+                                <a href="{% url 'supprimer_produit' produit.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer ce produit ?')">Supprimer</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="card-body">
+            <div class="text-center py-5">
+                <p>Aucun produit en stock</p>
+                <a href="{% url 'ajouter_produit' %}" class="btn btn-primary">Ajouter un produit</a>
+            </div>
+        </div>
+        {% endif %}
+    </div
+</div>
+{% endblock %}

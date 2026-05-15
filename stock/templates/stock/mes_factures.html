@@ -1,0 +1,64 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-3">
+            <h4 class="mb-0">Mes factures</h4>
+            <p class="text-muted small mt-1 mb-0">Toutes vos factures de paiement</p>
+        </div>
+        
+        {% if factures %}
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>N° Facture</th>
+                            <th>Date</th>
+                            <th>Produits</th>
+                            <th class="text-center">Qte</th>
+                            <th class="text-end">HT</th>
+                            <th class="text-end">TVA</th>
+                            <th class="text-end">TTC</th>
+                            <th class="text-center">PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for facture in factures %}
+                        <tr>
+                            <td><strong>{{ facture.numero_facture }}</strong></td>
+                            <td>{{ facture.date_creation|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% for produit in facture.produits_list %}
+                                <span class="badge bg-light text-dark border me-1 mb-1">{{ produit.nom }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-center">
+                                {% for produit in facture.produits_list %}
+                                <span class="badge bg-secondary me-1">{{ produit.quantite }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-end">{{ facture.sous_total|floatformat:2 }}</td>
+                            <td class="text-end text-warning">{{ facture.tva|floatformat:2 }}</td>
+                            <td class="text-end"><strong class="text-success">{{ facture.total|floatformat:2 }}</strong></td>
+                            <td class="text-center">
+                                <a href="{% url 'telecharger_facture' facture.id %}" class="btn btn-sm btn-danger rounded-pill" target="_blank">
+                                    PDF
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="card-body">
+            <div class="text-center py-5">
+                <p>Aucune facture disponible</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

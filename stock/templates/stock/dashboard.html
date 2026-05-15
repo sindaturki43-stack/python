@@ -1,0 +1,246 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+
+<!-- En-tête avec rôle -->
+<div class="alert {% if is_admin %}alert-info{% else %}alert-primary{% endif %} mb-4 border-0 rounded-3">
+    <i class="fas {% if is_admin %}fa-shield-alt{% else %}fa-user{% endif %} me-2"></i>
+    Vous êtes connecté en tant que <strong>{% if is_admin %}ADMINISTRATEUR{% else %}UTILISATEUR{% endif %}</strong>
+    {% if is_admin %}
+        <span class="badge bg-danger ms-2">Super admin</span>
+    {% endif %}
+</div>
+
+<!-- Statistiques -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="d-flex justify-content-between">
+            <div>
+                <div class="stat-title">Produits en stock</div>
+                <div class="stat-value">{{ nb_produits }}/{{ capacite_max }}</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-boxes fa-xl text-primary"></i></div>
+        </div>
+        <div class="progress-custom mt-3"><div class="progress-custom-bar" style="width: {{ pourcentage }}%"></div></div>
+    </div>
+    <div class="stat-card">
+        <div class="d-flex justify-content-between">
+            <div>
+                <div class="stat-title">Places disponibles</div>
+                <div class="stat-value">{{ places_restantes }}</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-warehouse fa-xl text-success"></i></div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="d-flex justify-content-between">
+            <div>
+                <div class="stat-title">Taux d'occupation</div>
+                <div class="stat-value">{{ pourcentage }}%</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-chart-line fa-xl text-warning"></i></div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="d-flex justify-content-between">
+            <div>
+                <div class="stat-title">Bientôt expirés</div>
+                <div class="stat-value">{{ produits_proches }}</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle fa-xl text-danger"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Capacité de l'entrepôt -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h5><i class="fas fa-warehouse text-primary me-2"></i>Capacité de l'entrepôt</h5>
+                <p class="text-muted mb-0">{{ nb_produits }} produits utilisés sur {{ capacite_max }} places maximum</p>
+            </div>
+            <!-- Bouton pour demander plus d'espace -->
+            <button type="button" class="btn btn-primary mt-2 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalDemandeEspace">
+                <i class="fas fa-plus-circle me-2"></i>Demander plus d'espace
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de demande d'espace -->
+<div class="modal fade" id="modalDemandeEspace" tabindex="-1" aria-labelledby="modalDemandeEspaceLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDemandeEspaceLabel">
+                    <i class="fas fa-warehouse me-2"></i>Demande d'ajout d'espace
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{% url 'demande_espace' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de places supplémentaires</label>
+                        <input type="number" name="places_demandees" class="form-control" min="1" required placeholder="Ex: 50">
+                        <small class="text-muted">Votre espace actuel : {{ places_restantes }} places disponibles</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarque (optionnel)</label>
+                        <textarea name="remarque" class="form-control" rows="3" placeholder="Raison de votre demande..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Section affichage des demandes récentes pour UTILISATEUR -->
+{% if not is_admin %}
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h5><i class="fas fa-clock text-info me-2"></i>Mes demandes d'espace</h5>
+    </div>
+    <div class="card-body p-4">
+        {% if demandes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Places demandées</th>
+                            <th>Remarque</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for demande in demandes %}
+                        <tr>
+                            <td>{{ demande.date_demande|date:"d/m/Y H:i" }}</td>
+                            <td><span class="fw-bold">{{ demande.places_demandees }}</span></td>
+                            <td>{{ demande.remarque|default:"-" }}</td>
+                            <td>
+                                {% if demande.statut == 'en_attente' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% elif demande.statut == 'confirmee' %}
+                                    <span class="badge bg-success">Confirmée</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Refusée</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center mb-0">Aucune demande d'espace pour le moment.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- SECTION ADMIN : Demandes des utilisateurs -->
+{% if is_admin %}
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h5><i class="fas fa-clock text-warning me-2"></i>Demandes d'espace des utilisateurs</h5>
+        <p class="text-muted">Demandes en attente : <strong>{{ demandes_en_attente.count }}</strong></p>
+    </div>
+    <div class="card-body p-0">
+        {% if demandes_en_attente %}
+            {% for demande in demandes_en_attente %}
+            <div class="border-bottom p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div class="mb-2 mb-md-0">
+                        <i class="fas fa-user-circle fa-2x text-primary me-2"></i>
+                        <strong>{{ demande.utilisateur.username }}</strong>
+                        <span class="badge bg-primary ms-2">{{ demande.places_demandees }} places</span>
+                        <span class="badge bg-warning ms-2">En attente</span>
+                        <p class="text-muted small mt-1 mb-0">{{ demande.remarque|default:"Aucune remarque" }}</p>
+                        <small class="text-muted">{{ demande.date_demande|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <div>
+                        <form method="post" action="{% url 'traiter_demande_espace' %}" style="display:inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="demande_id" value="{{ demande.id }}">
+                            <button type="submit" name="action" value="confirmer" class="btn btn-success btn-sm">
+                                <i class="fas fa-check me-1"></i> Confirmer
+                            </button>
+                            <button type="submit" name="action" value="refuser" class="btn btn-danger btn-sm">
+                                <i class="fas fa-times me-1"></i> Refuser
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                <p class="mb-0">Aucune demande en attente</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- SECTION ADMIN : Gestion des utilisateurs -->
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h5><i class="fas fa-users text-primary me-2"></i>Gestion des utilisateurs</h5>
+        <p class="text-muted">Total utilisateurs : <strong>{{ nb_utilisateurs }}</strong></p>
+    </div>
+    <div class="card-body p-0">
+        {% for item in utilisateurs_list %}
+        <div class="border-bottom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <i class="fas fa-user-circle fa-2x text-primary me-2"></i>
+                    <strong>{{ item.user.username }}</strong>
+                    {% if item.est_admin %}<span class="badge bg-danger ms-2">Admin</span>{% else %}<span class="badge bg-secondary ms-2">Utilisateur</span>{% endif %}
+                    <span class="badge bg-light text-dark ms-2">{{ item.nb_produits }} produit(s)</span>
+                </div>
+            </div>
+            {% if item.produits %}
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Qte</th>
+                        <th>Expiration</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produit in item.produits|slice:":5" %}
+                    <tr>
+                        <td>{{ produit.nom }}</td>
+                        <td>{{ produit.quantite }}</td>
+                        <td>{{ produit.date_expiration|date:"d/m/Y" }}</td>
+                        <td>
+                            {% if produit.est_expire %}
+                                <span class="badge bg-danger">Expiré</span>
+                            {% elif produit.est_proche_expiration %}
+                                <span class="badge bg-warning">Bientôt</span>
+                            {% else %}
+                                <span class="badge bg-success">Valide</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="text-muted">Aucun produit</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

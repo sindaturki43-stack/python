@@ -1,0 +1,141 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card text-center shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h3><i class="fas fa-check-circle"></i> Paiement réussi !</h3>
+                </div>
+                <div class="card-body">
+                    <h4>Merci pour votre commande, {{ paiement.utilisateur.username }} !</h4>
+                    <p>Votre paiement a été traité avec succès.</p>
+                    <hr>
+                    
+                    <!-- DÉTAILS DU PAIEMENT -->
+                    <div class="text-start">
+                        <h5><i class="fas fa-credit-card"></i> Détails du paiement</h5>
+                        <p><strong>📅 Date :</strong> {{ paiement.date_paiement|date:"d/m/Y H:i" }}</p>
+                        <p><strong>💰 Montant payé :</strong> {{ paiement.montant|floatformat:2 }} €</p>
+                        {% if reduction > 0 %}
+                        <p class="text-success"><strong>🏷️ Réduction appliquée :</strong> - {{ reduction|floatformat:2 }} €</p>
+                        <p><strong>💶 Total initial :</strong> {{ total_initial|floatformat:2 }} €</p>
+                        {% endif %}
+                        <p><strong>💳 Mode de paiement :</strong> Carte bancaire (Stripe)</p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- TABLEAU DES PRODUITS -->
+                    <div class="text-start mt-4">
+                        <h5><i class="fas fa-box-open"></i> Détail des produits commandés</h5>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Référence</th>
+                                        <th class="text-center">Quantité</th>
+                                        <th class="text-end">Prix unitaire (€)</th>
+                                        <th class="text-end">Total (€)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if produits_details %}
+                                        {% for produit in produits_details %}
+                                        <tr style="background: {% if forloop.counter|divisibleby:2 %}#f9f9f9{% else %}white{% endif %};">
+                                            <td><strong>{{ produit.nom }}</strong></td>
+                                            <td>STK-{{ forloop.counter|stringformat:"04d" }}</a></a></td>
+                                            <td class="text-center">{{ produit.quantite }}</a></a></td>
+                                            <td class="text-end">{{ produit.prix_unitaire|floatformat:2 }} €</a></a></td>
+                                            <td class="text-end"><strong>{{ produit.sous_total|floatformat:2 }} €</strong></a></a></td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center text-warning">
+                                                <i class="fas fa-exclamation-triangle"></i> Aucun produit trouvé
+                                             </a></a></td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-secondary">
+                                        <td colspan="4" class="text-end"><strong>Sous-total HT :</strong></a></a></td>
+                                        <td class="text-end"><strong>{{ sous_total|floatformat:2 }} €</strong></a></a></td>
+                                    </tr>
+                                    <tr class="table-secondary">
+                                        <td colspan="4" class="text-end"><strong>TVA (20%) :</strong></a></a></td>
+                                        <td class="text-end"><strong>{{ tva|floatformat:2 }} €</strong></a></a></td>
+                                    </tr>
+                                    {% if reduction > 0 %}
+                                    <tr class="table-success">
+                                        <td colspan="4" class="text-end"><strong>Réduction appliquée :</strong></a></a></td>
+                                        <td class="text-end text-success"><strong>- {{ reduction|floatformat:2 }} €</strong></a></a></td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr class="table-info">
+                                        <td colspan="4" class="text-end"><strong>TOTAL TTC :</strong></a></a></td>
+                                        <td class="text-end"><strong class="text-primary">{{ total|floatformat:2 }} €</strong></a></a></td>
+                                    </tr>
+                                </tfoot>
+                            </a></a></a></a></a></table>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- BOUTONS -->
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-2">
+                            {% if facture %}
+                            <a href="{% url 'telecharger_facture' facture.id %}" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: none; border-radius: 12px;" target="_blank">
+                                <i class="fas fa-file-pdf"></i> 📄 Télécharger cette facture (PDF)
+                            </a>
+                            {% else %}
+                            <button class="btn btn-secondary btn-lg w-100" disabled>
+                                <i class="fas fa-spinner fa-spin"></i> Génération...
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <a href="{% url 'mes_factures' %}" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white; border: none; border-radius: 12px;">
+                                <i class="fas fa-folder-open"></i> 📂 Voir toutes mes factures
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home"></i> Retour au dashboard
+                        </a>
+                        <a href="{% url 'mes_commandes' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-truck"></i> Voir mes commandes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .table th {
+        background-color: #343a40;
+        color: white;
+    }
+    .btn {
+        transition: all 0.3s ease;
+    }
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}

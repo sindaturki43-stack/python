@@ -1,0 +1,420 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Inscription complète</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image: url("/static/stock/images/gestion.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            position: relative;
+            padding: 40px 0;
+        }
+
+        /* Overlay sombre pour améliorer la lisibilité */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.3) 100%);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            margin: 20px 0;
+        }
+
+        .card-body {
+            padding: 48px 40px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #9B4DCA, #5B2C8E);
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(91, 44, 142, 0.5);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #9B4DCA;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 0 3px rgba(155, 77, 202, 0.3);
+            color: white;
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .form-select option {
+            background: #5B2C8E;
+            color: white;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .required:after {
+            content: " *";
+            color: #ff6b6b;
+        }
+        
+        h3 {
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .section-title {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin: 20px 0 15px 0;
+            font-weight: bold;
+            color: white;
+            border-left: 4px solid #9B4DCA;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #9B4DCA;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+        
+        .step .circle {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .step.active .circle {
+            background: linear-gradient(135deg, #9B4DCA, #5B2C8E);
+            color: white;
+            box-shadow: 0 0 15px rgba(155,77,202,0.5);
+        }
+        
+        .step .label {
+            font-size: 12px;
+            margin-top: 8px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .step.active .label {
+            color: white;
+            font-weight: bold;
+        }
+        
+        .text-muted {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        
+        .alert-danger {
+            background: rgba(254, 226, 226, 0.9);
+            border: none;
+            border-radius: 12px;
+            color: #991B1B;
+        }
+        
+        .form-check-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-check-input {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .form-check-input:checked {
+            background-color: #9B4DCA;
+            border-color: #9B4DCA;
+        }
+        
+        a {
+            color: #DDA0DD !important;
+        }
+        
+        a:hover {
+            color: white !important;
+        }
+        
+        hr {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .text-primary {
+            color: #DDA0DD !important;
+        }
+        
+        small.text-muted {
+            color: rgba(255, 255, 255, 0.6) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <img src="{% static 'stock/images/image.png' %}" alt="StockFlow" style="height: 70px; width: auto; margin-bottom: 15px;">
+                            <h3 class="mt-2">Créez votre compte StockFlow</h3>
+                            <p class="text-muted">Gérez vos produits périssables intelligemment</p>
+                        </div>
+                        
+                        <!-- Indicateur d'étape -->
+                        <div class="step-indicator">
+                            <div class="step active">
+                                <div class="circle">1</div>
+                                <div class="label">Identité</div>
+                            </div>
+                            <div class="step">
+                                <div class="circle">2</div>
+                                <div class="label">Contact</div>
+                            </div>
+                            <div class="step">
+                                <div class="circle">3</div>
+                                <div class="label">Profil</div>
+                            </div>
+                            <div class="step">
+                                <div class="circle">4</div>
+                                <div class="label">Sécurité</div>
+                            </div>
+                        </div>
+                        
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-danger alert-dismissible fade show">
+                                    <i class="fas fa-exclamation-circle"></i> {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <form method="post" id="inscriptionForm">
+                            {% csrf_token %}
+                            
+                            <!-- SECTION 1 : IDENTITÉ -->
+                            <div class="section-title">
+                                <i class="fas fa-user-circle"></i> Informations personnelles
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label required">Nom d'utilisateur (pseudo)</label>
+                                <input type="text" name="username" class="form-control" placeholder="Choisissez un pseudo unique" required>
+                                <small class="text-muted">Utilisé pour vous connecter (ex: jean_dupont123)</small>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required">Nom</label>
+                                    <input type="text" name="nom" class="form-control" placeholder="Votre nom" required>
+                                    <small class="text-muted">Ex: Dupont</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required">Prénom</label>
+                                    <input type="text" name="prenom" class="form-control" placeholder="Votre prénom" required>
+                                    <small class="text-muted">Ex: Jean</small>
+                                </div>
+                            </div>
+                            
+                            <!-- SECTION 2 : CONTACT -->
+                            <div class="section-title">
+                                <i class="fas fa-address-card"></i> Coordonnées
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label required">Adresse email</label>
+                                <input type="email" name="email" class="form-control" placeholder="exemple@email.com" required>
+                                <small class="text-muted">Votre email servira aussi d'identifiant de connexion</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label required">CIN (Carte d'Identité Nationale)</label>
+                                <input type="text" name="cin" class="form-control" placeholder="Ex: 12345678" required>
+                                <small class="text-muted">Votre numéro de carte d'identité</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Numéro de téléphone</label>
+                                <input type="tel" name="telephone" class="form-control" placeholder="+216 XX XXX XXX">
+                                <small class="text-muted">Optionnel mais recommandé pour les alertes</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Adresse postale</label>
+                                <textarea name="adresse" class="form-control" rows="2" placeholder="Votre adresse complète (rue, ville, code postal)"></textarea>
+                            </div>
+                            
+                            <!-- SECTION 3 : PROFIL -->
+                            <div class="section-title">
+                                <i class="fas fa-briefcase"></i> Profil d'activité
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Secteur d'activité</label>
+                                <select name="secteur" class="form-select">
+                                    <option value="particulier">🏠 Particulier (usage personnel)</option>
+                                    <option value="professionnel">👨‍💼 Professionnel libéral</option>
+                                    <option value="entreprise">🏢 Entreprise</option>
+                                    <option value="restaurant">🍽️ Restaurant / Café</option>
+                                    <option value="commerce">🛍️ Commerce de détail</option>
+                                    <option value="autre">📦 Autre</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Type de produits que vous gérez</label>
+                                <select name="type_produit_prefere" class="form-select" id="typeProduit">
+                                    <option value="fruits_legumes">🥬 Fruits et Légumes</option>
+                                    <option value="produits_laitiers">🥛 Produits laitiers</option>
+                                    <option value="viandes_poissons">🥩 Viandes et Poissons</option>
+                                    <option value="epicerie">🥫 Épicerie salée</option>
+                                    <option value="surgeles">❄️ Surgelés</option>
+                                    <option value="autres">📝 Autres (précisez)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3" id="autreTypeDiv" style="display: none;">
+                                <label class="form-label">Précisez votre type de produit</label>
+                                <input type="text" name="type_produit_manuel" class="form-control" placeholder="Ex: Produits bio, Produits locaux, Pâtisserie...">
+                            </div>
+                            
+                            <!-- SECTION 4 : SÉCURITÉ -->
+                            <div class="section-title">
+                                <i class="fas fa-lock"></i> Sécurité
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required">Mot de passe</label>
+                                    <input type="password" name="password" class="form-control" placeholder="********" required>
+                                    <small class="text-muted">Minimum 8 caractères</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required">Confirmer le mot de passe</label>
+                                    <input type="password" name="password2" class="form-control" placeholder="********" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Conditions -->
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="acceptTerms" required>
+                                <label class="form-check-label" for="acceptTerms">
+                                    J'accepte les <a href="#" class="text-primary">conditions générales d'utilisation</a> et la 
+                                    <a href="#" class="text-primary">politique de confidentialité</a>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check mb-4">
+                                <input type="checkbox" class="form-check-input" id="acceptNewsletter">
+                                <label class="form-check-label" for="acceptNewsletter">
+                                    Je souhaite recevoir les actualités et conseils StockFlow (optionnel)
+                                </label>
+                            </div>
+                            
+                            <!-- Boutons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-user-plus"></i> Créer mon compte
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p>Déjà un compte ? <a href="{% url 'connexion' %}" class="text-primary">Se connecter</a></p>
+                            <hr>
+                            <p class="text-muted small">
+                                <i class="fas fa-shield-alt"></i> Vos données sont sécurisées et confidentielles
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Gestion de l'affichage du champ "Autre type de produit"
+        const typeSelect = document.getElementById('typeProduit');
+        const autreDiv = document.getElementById('autreTypeDiv');
+        
+        function toggleAutre() {
+            if (typeSelect.value === 'autres') {
+                autreDiv.style.display = 'block';
+            } else {
+                autreDiv.style.display = 'none';
+            }
+        }
+        
+        typeSelect.addEventListener('change', toggleAutre);
+        toggleAutre();
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

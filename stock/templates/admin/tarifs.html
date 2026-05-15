@@ -1,0 +1,167 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h4 class="mb-0"><i class="fas fa-tags me-2 text-primary"></i> Tarifs de stockage</h4>
+                    <p class="text-muted small mt-1 mb-0">
+                        Prix par jour de stockage par catégorie de produit
+                        <span class="badge bg-primary ms-2">Mode administration - Vous pouvez modifier les prix</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Description</th>
+                            <th class="text-center">Prix par jour (€)</th>
+                            <th class="text-center">Prix par semaine (€)</th>
+                            <th class="text-center">Prix par mois (€)</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tarif in tarifs %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-light p-2 me-2 text-center" style="width: 36px; height: 36px;">
+                                        <i class="fas fa-tag text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ tarif.get_categorie_display }}</strong>
+                                    </div>
+                                </div>
+                             </a></a></a></a></td>
+                            <td>
+                                <small class="text-muted">{{ tarif.description|default:"Stockage standard" }}</small>
+                             </a></a></a></a></td>
+                            <td class="text-center">
+                                <span class="badge bg-primary rounded-pill px-3 py-2">{{ tarif.prix_par_jour|floatformat:2 }} €</span>
+                             </a></a></a></a></td>
+                            <td class="text-center">
+                                <strong class="text-success">{{ tarif.prix_par_jour|floatformat:2 }} €</strong>
+                                <br>
+                                <small class="text-muted">{% widthratio tarif.prix_par_jour 1 7 %} €</small>
+                             </a></a></a></a></td>
+                            <td class="text-center">
+                                <strong class="text-info">{{ tarif.prix_par_jour|floatformat:2 }} €</strong>
+                                <br>
+                                <small class="text-muted">{% widthratio tarif.prix_par_jour 1 30 %} €</small>
+                             </a></a></a></a></td>
+                            
+                            <!-- Bouton modifier -->
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" 
+                                        data-bs-toggle="modal" data-bs-target="#editModal{{ tarif.id }}">
+                                    <i class="fas fa-edit"></i> Modifier
+                                </button>
+                            </a></a></a></a></td>
+                        </a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a>
+                        
+                        <!-- Modal Modification -->
+                        <div class="modal fade" id="editModal{{ tarif.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content rounded-4">
+                                    <div class="modal-header" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                                        <h5 class="modal-title text-white">Modifier le tarif</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form method="post" action="{% url 'admin_tarifs' %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <input type="hidden" name="tarif_id" value="{{ tarif.id }}">
+                                            <div class="mb-3">
+                                                <label class="form-label">Catégorie</label>
+                                                <input type="text" class="form-control" value="{{ tarif.get_categorie_display }}" disabled>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Prix par jour (€)</label>
+                                                <input type="number" name="prix_par_jour" step="0.01" class="form-control" value="{{ tarif.prix_par_jour }}" required>
+                                                <small class="text-muted">Prix pour 1 jour de stockage par unité</small>
+                                            </div>
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-info-circle"></i>
+                                                <strong>Exemple de calcul :</strong><br>
+                                                Pour 10 produits pendant 5 jours = {{ tarif.prix_par_jour|floatformat:2 }} x 10 x 5 = <strong>{% widthratio tarif.prix_par_jour 1 50 %} €</strong>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Annuler</button>
+                                            <button type="submit" class="btn btn-primary rounded-pill">Enregistrer</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                 </a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a>
+            </div>
+        </div>
+        
+        <!-- Résumé des tarifs -->
+        <div class="card-footer bg-white border-top-0 pt-3 pb-3">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="bg-light rounded-3 p-2">
+                        <i class="fas fa-chart-line text-primary"></i>
+                        <small class="text-muted d-block">Tarif min</small>
+                        <strong>
+                            {% for t in tarifs %}
+                                {% if forloop.first %}{{ t.prix_par_jour|floatformat:2 }}{% endif %}
+                            {% endfor %} €/jour
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="bg-light rounded-3 p-2">
+                        <i class="fas fa-chart-line text-danger"></i>
+                        <small class="text-muted d-block">Tarif max</small>
+                        <strong>
+                            {% for t in tarifs %}
+                                {% if forloop.last %}{{ t.prix_par_jour|floatformat:2 }}{% endif %}
+                            {% endfor %} €/jour
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="bg-light rounded-3 p-2">
+                        <i class="fas fa-calculator text-success"></i>
+                        <small class="text-muted d-block">Catégories</small>
+                        <strong>{{ tarifs|length }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="bg-light rounded-3 p-2">
+                        <i class="fas fa-save text-info"></i>
+                        <small class="text-muted d-block">Modification</small>
+                        <strong>Cliquez sur Modifier</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .table td {
+        vertical-align: middle;
+    }
+    .badge {
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

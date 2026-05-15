@@ -1,0 +1,79 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white text-center">
+                    <h3><i class="fas fa-credit-card"></i> Paiement sécurisé</h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h4>Montant à payer : <strong class="text-success">{{ panier.total }} €</strong></h4>
+                        <p class="text-muted">TVA 20% incluse</p>
+                    </div>
+                    
+                    <form id="payment-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Informations de la carte</label>
+                            <div id="card-element" class="form-control p-3"></div>
+                            <div id="card-errors" class="text-danger mt-2"></div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2" id="submit-btn">
+                            <i class="fas fa-lock"></i> Payer {{ panier.total }} €
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt"></i> Paiement sécurisé par Stripe
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    const stripe = Stripe('{{ stripe_publishable_key }}');
+    const elements = stripe.elements();
+    const card = elements.create('card', {
+        style: {
+            base: {
+                fontSize: '16px',
+                color: '#32325d',
+                '::placeholder': { color: '#aab7c4' }
+            }
+        }
+    });
+    card.mount('#card-element');
+    
+    card.addEventListener('change', function(event) {
+        document.getElementById('card-errors').textContent = event.error ? event.error.message : '';
+    });
+    
+    const form = document.getElementById('payment-form');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+        
+        const result = await stripe.confirmCardPayment('{{ client_secret }}', {
+            payment_method: { card: card }
+        });
+        
+        if (result.error) {
+            document.getElementById('card-errors').textContent = result.error.message;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-lock"></i> Payer {{ panier.total }} €';
+        } else if (result.paymentIntent.status === 'succeeded') {
+            window.location.href = '/confirmation-paiement/{{ paiement.id }}/';
+        }
+    });
+</script>
+{% endblock %}

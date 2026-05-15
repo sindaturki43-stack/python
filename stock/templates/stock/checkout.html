@@ -1,0 +1,133 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="fas fa-credit-card"></i> Finaliser la commande</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Récapitulatif du panier</h5>
+                            <table class="table">
+                                {% for item in panier.items.all %}
+                                <tr>
+                                    <td>{{ item.produit.nom }} x{{ item.quantite }}</a></a></td>
+                                    <td class="text-end">{{ item.prix_total|floatformat:2 }} €</a></a></td>
+                                </tr>
+                                {% endfor %}
+                                
+                                <!-- Total sélectionné -->
+                                <tr class="table-primary">
+                                    <td><strong>Total sélectionné</strong></a></a></td>
+                                    <td class="text-end"><strong>{{ total_selectionne|floatformat:2 }} €</strong></a></a></td>
+                                </tr>
+                                
+                                <tr class="table-secondary">
+                                    <td><strong>Sous-total</strong></a></a></td>
+                                    <td class="text-end"><strong>{{ total_initial|floatformat:2 }} €</strong></a></a></td>
+                                </tr>
+                                
+                                {% if reduction > 0 %}
+                                <tr class="table-success">
+                                    <td><strong>Réduction (code: {{ request.session.code_promo.code }})</strong></a></a></td>
+                                    <td class="text-end text-success"><strong>- {{ reduction|floatformat:2 }} €</strong></a></a></td>
+                                </tr>
+                                <tr class="table-info">
+                                    <td><strong>Total après réduction</strong></a></a></td>
+                                    <td class="text-end"><strong class="text-primary">{{ total_apres_reduction|floatformat:2 }} €</strong></a></a></td>
+                                </tr>
+                                {% else %}
+                                <tr class="table-info">
+                                    <td><strong>Total</strong></a></a></td>
+                                    <td class="text-end"><strong>{{ total_initial|floatformat:2 }} €</strong></a></a></td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <form method="post">
+                                {% csrf_token %}
+                                
+                                {% if reduction > 0 %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-tag me-2"></i>
+                                    <strong>Code promo appliqué !</strong><br>
+                                    Code : <strong>{{ request.session.code_promo.code }}</strong><br>
+                                    Réduction : <strong>{{ reduction|floatformat:2 }} €</strong>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="alert alert-info">
+                                    <i class="fas fa-lock me-2"></i> 
+                                    Paiement sécurisé par Stripe
+                                </div>
+                                
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h6>Résumé du paiement</h6>
+                                        <hr>
+                                        <div class="row mb-2">
+                                            <div class="col-6">Sous-total :</div>
+                                            <div class="col-6 text-end">{{ total_initial|floatformat:2 }} €</div>
+                                        </div>
+                                        
+                                        {% if reduction > 0 %}
+                                        <div class="row mb-2 text-success">
+                                            <div class="col-6">Réduction :</div>
+                                            <div class="col-6 text-end">- {{ reduction|floatformat:2 }} €</div>
+                                        </div>
+                                        <hr>
+                                        <div class="row fw-bold">
+                                            <div class="col-6">Montant à payer :</div>
+                                            <div class="col-6 text-end text-primary fs-5">{{ total_apres_reduction|floatformat:2 }} €</div>
+                                        </div>
+                                        {% else %}
+                                        <div class="row fw-bold">
+                                            <div class="col-6">Montant à payer :</div>
+                                            <div class="col-6 text-end text-primary fs-5">{{ total_initial|floatformat:2 }} €</div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-info-circle me-2"></i> 
+                                    En mode démonstration, le paiement est simulé.
+                                </div>
+                                
+                                <button type="submit" class="btn btn-success w-100 btn-lg">
+                                    <i class="fas fa-check-circle me-2"></i> Confirmer et payer
+                                </button>
+                                
+                                <a href="{% url 'voir_panier' %}" class="btn btn-secondary w-100 mt-2">
+                                    <i class="fas fa-arrow-left me-2"></i> Retour au panier
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table {
+        font-size: 0.95rem;
+    }
+    .alert {
+        border-radius: 10px;
+    }
+    .btn-lg {
+        padding: 12px;
+        font-size: 1.1rem;
+    }
+    .fs-5 {
+        font-size: 1.25rem;
+    }
+</style>
+{% endblock %}

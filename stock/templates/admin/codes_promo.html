@@ -1,0 +1,301 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0"><i class="fas fa-tags me-2 text-primary"></i> Codes promo</h5>
+                <p class="text-muted small mb-0 mt-1">Gérer les codes de réduction</p>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'admin_ajouter_code_promo' %}" class="btn btn-primary rounded-pill">
+                    <i class="fas fa-plus me-1"></i> Nouveau code
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistiques -->
+    <div class="card-body bg-light pt-3 pb-3 border-bottom">
+        <div class="row text-center">
+            <div class="col-md-2">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-tag text-primary"></i>
+                    <h5 class="mb-0 mt-1">{{ stats.total }}</h5>
+                    <small>Total codes</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-check-circle text-success"></i>
+                    <h5 class="mb-0 mt-1">{{ stats.actifs }}</h5>
+                    <small>Actifs</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-clock text-warning"></i>
+                    <h5 class="mb-0 mt-1">{{ stats.expires }}</h5>
+                    <small>Expirés</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-ban text-danger"></i>
+                    <h5 class="mb-0 mt-1">{{ stats.epuises }}</h5>
+                    <small>Épuisés</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-chart-line text-info"></i>
+                    <h5 class="mb-0 mt-1">{{ stats.utilisations_total }}</h5>
+                    <small>Utilisations</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-euro-sign text-success"></i>
+                    <h5 class="mb-0 mt-1">{{ stats.reduction_total|floatformat:0 }}€</h5>
+                    <small>Réduction totale</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filtres -->
+    <div class="card-body pt-3 pb-2">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="recherche" class="form-control" placeholder="🔍 Rechercher par code..." value="{{ recherche }}">
+            </div>
+            <div class="col-md-3">
+                <select name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="actif" {% if statut_filter == 'actif' %}selected{% endif %}>✅ Actif</option>
+                    <option value="inactif" {% if statut_filter == 'inactif' %}selected{% endif %}>⛔ Inactif</option>
+                    <option value="expire" {% if statut_filter == 'expire' %}selected{% endif %}>⌛ Expiré</option>
+                    <option value="epuise" {% if statut_filter == 'epuise' %}selected{% endif %}>🏁 Épuisé</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="fas fa-filter me-1"></i> Filtrer
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_codes_promo' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-undo me-1"></i> Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Tableau des codes -->
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Réduction</th>
+                        <th>Validité</th>
+                        <th>Utilisations</th>
+                        <th>Statut</th>
+                        <th>Créé le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for code in codes %}
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ code.code }}</strong>
+                            {% if code.description %}
+                                <br>
+                                <small class="text-muted">{{ code.description|truncatechars:30 }}</small>
+                            {% endif %}
+                        </a></a></td>
+                        <td>
+                            {% if code.type_reduction == 'pourcentage' %}
+                                <span class="badge bg-info rounded-pill px-3 py-2">
+                                    <i class="fas fa-percent me-1"></i> {{ code.valeur_reduction }}%
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    <i class="fas fa-euro-sign me-1"></i> {{ code.valeur_reduction }}€
+                                </span>
+                            {% endif %}
+                            {% if code.montant_minimum %}
+                                <br><small class="text-muted">Min: {{ code.montant_minimum }}€</small>
+                            {% endif %}
+                            {% if code.montant_maximum_reduction %}
+                                <br><small class="text-muted">Max: {{ code.montant_maximum_reduction }}€</small>
+                            {% endif %}
+                        </a></a></td>
+                        <td style="font-size: 0.85rem;">
+                            <i class="far fa-calendar-alt text-primary me-1"></i> {{ code.date_debut|date:"d/m/Y H:i" }}<br>
+                            <i class="far fa-calendar-alt text-danger me-1"></i> {{ code.date_fin|date:"d/m/Y H:i" }}
+                        </a></a></td>
+                        <td class="text-center" style="min-width: 100px;">
+                            <strong>{{ code.utilisation_actuelle }} / {{ code.utilisation_max }}</strong>
+                            <div class="progress mt-1" style="height: 4px;">
+                                <div class="progress-bar {% if code.utilisation_actuelle >= code.utilisation_max %}bg-danger{% else %}bg-success{% endif %}" 
+                                     style="width: {% widthratio code.utilisation_actuelle code.utilisation_max 100 %}%"></div>
+                            </div>
+                            {% if code.utilisation_par_utilisateur > 1 %}
+                                <small class="text-muted">Max/user: {{ code.utilisation_par_utilisateur }}</small>
+                            {% endif %}
+                        </a></a></td>
+                        <td>
+                            {% if code.statut == 'actif' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i> Actif
+                                </span>
+                            {% elif code.statut == 'inactif' %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                    <i class="fas fa-ban me-1"></i> Inactif
+                                </span>
+                            {% elif code.statut == 'expire' %}
+                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i> Expiré
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning rounded-pill px-3 py-2">
+                                    <i class="fas fa-tachometer-alt me-1"></i> Épuisé
+                                </span>
+                            {% endif %}
+                        </a></a></td>
+                        <td style="font-size: 0.8rem;">
+                            {{ code.cree_le|date:"d/m/Y" }}<br>
+                            <small class="text-muted">par {{ code.cree_par.username|default:"-" }}</small>
+                        </a></a></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_modifier_code_promo' code.id %}" class="btn btn-outline-primary" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'admin_utilisations_code_promo' code.id %}" class="btn btn-outline-info" title="Utilisations">
+                                    <i class="fas fa-chart-line"></i>
+                                </a>
+                                {% if code.statut == 'actif' %}
+                                    <button type="button" class="btn btn-outline-warning" title="Désactiver" data-bs-toggle="modal" data-bs-target="#statusModal{{ code.id }}" data-action="desactiver">
+                                        <i class="fas fa-pause"></i>
+                                    </button>
+                                {% elif code.statut == 'inactif' %}
+                                    <button type="button" class="btn btn-outline-success" title="Activer" data-bs-toggle="modal" data-bs-target="#statusModal{{ code.id }}" data-action="activer">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                {% endif %}
+                                <button type="button" class="btn btn-outline-danger" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteModal{{ code.id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Modal changement statut -->
+                            <div class="modal fade" id="statusModal{{ code.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Changer le statut</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Êtes-vous sûr de vouloir 
+                                            <strong>{% if code.statut == 'actif' %}désactiver{% else %}activer{% endif %}</strong> 
+                                            le code <strong>{{ code.code }}</strong> ?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <form method="POST" action="{% url 'admin_activer_desactiver_code_promo' code.id %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="{% if code.statut == 'actif' %}desactiver{% else %}activer{% endif %}">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-{% if code.statut == 'actif' %}warning{% else %}success{% endif %}">Confirmer</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Modal suppression -->
+                            <div class="modal fade" id="deleteModal{{ code.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Supprimer le code promo</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <i class="fas fa-exclamation-triangle text-warning fa-2x mb-3 d-block"></i>
+                                            Êtes-vous sûr de vouloir supprimer le code <strong>{{ code.code }}</strong> ?
+                                            <p class="text-danger mt-2 small">⚠️ Cette action est irréversible !</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <form method="POST" action="{% url 'admin_supprimer_code_promo' code.id %}">
+                                                {% csrf_token %}
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-danger">Supprimer</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a></a></td>
+                    </a></a></a></a></a></a></a>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="fas fa-tags fa-3x text-muted mb-3 d-block"></i>
+                            <p class="text-muted">Aucun code promo trouvé</p>
+                            <a href="{% url 'admin_ajouter_code_promo' %}" class="btn btn-primary rounded-pill">
+                                <i class="fas fa-plus me-1"></i> Créer un code promo
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% if codes.has_other_pages %}
+    <div class="card-footer bg-white">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if codes.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if recherche %}&recherche={{ recherche }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ codes.previous_page_number }}{% if recherche %}&recherche={{ recherche }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="page-item active">
+                    <a class="page-link" href="#">{{ codes.number }}</a>
+                </li>
+                
+                {% if codes.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ codes.next_page_number }}{% if recherche %}&recherche={{ recherche }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ codes.paginator.num_pages }}{% if recherche %}&recherche={{ recherche }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

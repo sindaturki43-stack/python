@@ -1,0 +1,55 @@
+{% extends 'stock/base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center;">
+    <div style="width: 100%; max-width: 400px; margin: 0 auto; padding: 20px;">
+        <div class="card shadow-lg border-0 rounded-4" style="background: white;">
+            <div class="text-center pt-4">
+                <img src="{% static 'stock/images/image.png' %}" alt="StockFlow" height="55">
+                <h5 class="text-primary fw-bold mt-2 mb-0">StockFlow</h5>
+            </div>
+            
+            <div class="text-center px-4 pt-3">
+                <div class="bg-light rounded-circle d-inline-flex p-3 mb-2">
+                    <i class="fas fa-edit fa-2x" style="color: #667eea;"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Nouveau mot de passe</h4>
+                <p class="text-muted small">Choisissez un mot de passe sécurisé</p>
+            </div>
+            
+            <div class="card-body p-4 pt-0">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show small py-2">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Nouveau mot de passe</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Confirmer</label>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold" style="background: linear-gradient(135deg, #667eea, #764ba2); border: none;">
+                        Réinitialiser
+                    </button>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <a href="{% url 'connexion' %}" class="text-decoration-none small">
+                        <i class="fas fa-arrow-left"></i> Retour à la connexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

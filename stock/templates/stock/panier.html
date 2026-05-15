@@ -1,0 +1,316 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4><i class="fas fa-shopping-cart"></i> Mon panier</h4>
+            <p class="mb-0">Modifiez les quantités, le total se met à jour automatiquement</p>
+        </div>
+        <div class="card-body">
+            {% if panier.items.all %}
+            
+            <!-- Section Code Promo -->
+            <div class="card mb-3 border-0 shadow-sm">
+                <div class="card-body bg-light rounded">
+                    <h6 class="mb-3"><i class="fas fa-tag text-primary me-2"></i> Code promo</h6>
+                    
+                    {% if request.session.code_promo %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Code "<strong>{{ request.session.code_promo.code }}</strong>" appliqué !
+                            Réduction : <strong>{{ reduction|floatformat:2 }} €</strong>
+                            <a href="{% url 'retirer_code_promo' %}" class="btn btn-sm btn-outline-danger float-end">
+                                <i class="fas fa-times"></i> Retirer
+                            </a>
+                        </div>
+                    {% else %}
+                        <form method="POST" action="{% url 'appliquer_code_promo' %}" class="row g-2">
+                            {% csrf_token %}
+                            <div class="col-md-6">
+                                <input type="text" name="code" class="form-control" placeholder="Entrez votre code promo" style="text-transform: uppercase;">
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-check me-1"></i> Appliquer
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <form id="panier-form" method="post">
+                    {% csrf_token %}
+                    <table class="table table-hover" id="panier-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%"><input type="checkbox" id="select-all" class="form-check-input"></th>
+                                <th style="width: 35%">Produit</th>
+                                <th style="width: 15%">Référence</th>
+                                <th style="width: 15%">Quantité</th>
+                                <th style="width: 15%">Prix unitaire (€)</th>
+                                <th style="width: 15%">Total (€)</th>
+                                <th style="width: 10%">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in panier.items.all %}
+                            <tr id="row-{{ item.id }}" data-id="{{ item.id }}">
+                                <td>
+                                    <input type="checkbox" name="selected_items" value="{{ item.id }}" class="form-check-input item-checkbox">
+                                 </a></a></td>
+                                <td><strong>{{ item.produit.nom }}</strong></a></a></td>
+                                <td><small class="text-muted">STK-{{ item.id|stringformat:"04d" }}</small></a></a></td>
+                                <td>
+                                    <input type="number" class="form-control quantite-input" 
+                                           data-id="{{ item.id }}" 
+                                           data-prix-total="{{ item.prix_total|floatformat:2 }}"
+                                           data-quantite="{{ item.quantite }}"
+                                           value="{{ item.quantite }}" 
+                                           min="1" style="width: 80px;">
+                                 </a></a></td>
+                                <td class="prix-unitaire">{{ item.prix_unitaire|floatformat:2 }} €</a></a></td>
+                                <td class="total-ligne"><strong id="total-ligne-{{ item.id }}">{{ item.prix_total|floatformat:2 }} €</strong></a></a></td>
+                                <td>
+                                    <a href="{% url 'supprimer_du_panier' item.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer ce produit ?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                 </a></a></td>
+                             </a></a></a></a></a></a></a>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-info">
+                                <td colspan="4"><strong>Total sélectionné :</strong></a></a></td>
+                                <td colspan="2"><strong id="total-selected">0.00</strong> €</a></a></td>
+                                <td></a></a></td>
+                             </a></a></a></a></a></a>
+                            <tr class="table-success">
+                                <td colspan="4"><strong>Total panier :</strong></a></a></td>
+                                <td colspan="2"><strong id="total-panier">{{ total_initial|floatformat:2 }}</strong> €</a></a></td>
+                                <td></a></a></td>
+                             </a></a></a></a></a></a>
+                            {% if reduction > 0 %}
+                            <tr class="table-warning" id="reduction-row">
+                                <td colspan="4"><strong>Réduction :</strong></a></a></td>
+                                <td colspan="2"><strong class="text-success">- <span id="reduction-amount">{{ reduction|floatformat:2 }}</span> €</strong></a></a></td>
+                                <td></a></a></td>
+                             </a></a></a></a></a></a>
+                            <tr class="table-primary" id="total-apres-reduction-row">
+                                <td colspan="4"><strong>Total après réduction :</strong></a></a></td>
+                                <td colspan="2"><strong id="total-apres-reduction">{{ total_apres_reduction|floatformat:2 }}</strong> €</a></a></td>
+                                <td></a></a></td>
+                             </a></a></a></a></a></a>
+                            {% endif %}
+                        </tfoot>
+                     </a></a></a></a></a></a>
+                </form>
+            </div>
+            
+            <div class="mt-3">
+                <button type="button" class="btn btn-success" id="payer-btn" disabled>
+                    <i class="fas fa-credit-card"></i> Payer les produits sélectionnés
+                </button>
+                <a href="{% url 'ajouter_produit' %}" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> Ajouter des produits
+                </a>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary float-end">
+                    <i class="fas fa-arrow-left"></i> Retour au dashboard
+                </a>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                <p class="text-muted">Votre panier est vide.</p>
+                <a href="{% url 'ajouter_produit' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter des produits
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Variables globales
+    let currentReduction = parseFloat("{{ reduction|default:'0' }}");
+    let prixParLigne = {};
+    
+    // Initialiser les prix totaux par ligne depuis les données HTML
+    document.querySelectorAll('#panier-table tbody tr').forEach(row => {
+        const quantiteInput = row.querySelector('.quantite-input');
+        if (quantiteInput) {
+            const itemId = quantiteInput.dataset.id;
+            const prixTotal = parseFloat(quantiteInput.dataset.prixTotal);
+            const quantite = parseInt(quantiteInput.dataset.quantite);
+            if (!isNaN(prixTotal) && !isNaN(quantite) && quantite > 0) {
+                prixParLigne[itemId] = prixTotal / quantite; // Prix unitaire réel (déjà multiplié par jours)
+            }
+        }
+    });
+    
+    // Mettre à jour le total d'une ligne
+    function updateRowTotal(row) {
+        const quantiteInput = row.querySelector('.quantite-input');
+        const quantite = parseInt(quantiteInput.value) || 0;
+        const itemId = quantiteInput.dataset.id;
+        const prixUnitaireReel = prixParLigne[itemId] || 0;
+        const totalLigne = quantite * prixUnitaireReel;
+        const totalLigneElement = document.getElementById('total-ligne-' + itemId);
+        if (totalLigneElement) {
+            totalLigneElement.innerHTML = totalLigne.toFixed(2) + ' €';
+        }
+        return totalLigne;
+    }
+    
+    // Calculer le total du panier à partir des lignes (sans réduction)
+    function calculateTotalPanier() {
+        let total = 0;
+        document.querySelectorAll('#panier-table tbody tr').forEach(row => {
+            const quantiteInput = row.querySelector('.quantite-input');
+            const quantite = parseInt(quantiteInput.value) || 0;
+            const itemId = quantiteInput.dataset.id;
+            const prixUnitaireReel = prixParLigne[itemId] || 0;
+            total += quantite * prixUnitaireReel;
+        });
+        return total;
+    }
+    
+    // Mettre à jour tous les totaux
+    function updateAllTotals() {
+        // Calculer le total du panier à partir des lignes
+        const totalPanier = calculateTotalPanier();
+        
+        // Calculer le total sélectionné
+        let totalSelected = 0;
+        document.querySelectorAll('#panier-table tbody tr').forEach(row => {
+            const quantiteInput = row.querySelector('.quantite-input');
+            const quantite = parseInt(quantiteInput.value) || 0;
+            const itemId = quantiteInput.dataset.id;
+            const prixUnitaireReel = prixParLigne[itemId] || 0;
+            const totalLigne = quantite * prixUnitaireReel;
+            
+            const checkbox = row.querySelector('.item-checkbox');
+            if (checkbox && checkbox.checked) {
+                totalSelected += totalLigne;
+            }
+        });
+        
+        // Mettre à jour les affichages
+        document.getElementById('total-panier').innerText = totalPanier.toFixed(2);
+        document.getElementById('total-selected').innerText = totalSelected.toFixed(2);
+        
+        // Appliquer la réduction si elle existe
+        if (currentReduction > 0) {
+            // Calculer la réduction proportionnelle au total sélectionné
+            let reductionApplied = 0;
+            if (totalSelected > 0 && totalPanier > 0) {
+                // Pro-rata : (totalSelected / totalPanier) * currentReduction
+                reductionApplied = (totalSelected / totalPanier) * currentReduction;
+            }
+            
+            const totalApresReduction = totalSelected - reductionApplied;
+            const totalApresReductionElement = document.getElementById('total-apres-reduction');
+            if (totalApresReductionElement) {
+                totalApresReductionElement.innerText = totalApresReduction.toFixed(2);
+            }
+            
+            // Mettre à jour l'affichage de la réduction
+            const reductionAmountSpan = document.getElementById('reduction-amount');
+            if (reductionAmountSpan) {
+                reductionAmountSpan.innerText = reductionApplied.toFixed(2);
+            }
+        }
+        
+        // Activer/désactiver le bouton payer
+        const payerBtn = document.getElementById('payer-btn');
+        if (payerBtn) {
+            payerBtn.disabled = totalSelected === 0;
+        }
+    }
+    
+    // Envoyer la mise à jour au serveur
+    function updateQuantiteOnServer(itemId, nouvelleQuantite) {
+        fetch(`/maj-quantite/${itemId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: `quantite=${nouvelleQuantite}`
+        }).catch(error => console.error('Erreur:', error));
+    }
+    
+    // Initialiser les événements
+    document.querySelectorAll('.quantite-input').forEach(input => {
+        input.addEventListener('change', function() {
+            const row = this.closest('tr');
+            const itemId = this.dataset.id;
+            let nouvelleQuantite = parseInt(this.value) || 1;
+            
+            if (nouvelleQuantite < 1) {
+                nouvelleQuantite = 1;
+                this.value = 1;
+            }
+            
+            updateRowTotal(row);
+            updateAllTotals();
+            updateQuantiteOnServer(itemId, nouvelleQuantite);
+        });
+    });
+    
+    document.querySelectorAll('.item-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateAllTotals);
+    });
+    
+    const selectAll = document.getElementById('select-all');
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            document.querySelectorAll('.item-checkbox').forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            updateAllTotals();
+        });
+    }
+    
+    // Bouton payer
+    const payerBtn = document.getElementById('payer-btn');
+    if (payerBtn) {
+        payerBtn.addEventListener('click', function() {
+            const selectedIds = [];
+            document.querySelectorAll('.item-checkbox:checked').forEach(cb => {
+                selectedIds.push(cb.value);
+            });
+            
+            if (selectedIds.length === 0) return;
+            
+            // Récupérer le total après réduction
+            let totalApresReduction = 0;
+            const totalApresReductionElement = document.getElementById('total-apres-reduction');
+            if (totalApresReductionElement && currentReduction > 0) {
+                totalApresReduction = parseFloat(totalApresReductionElement.innerText);
+            } else {
+                totalApresReduction = parseFloat(document.getElementById('total-selected').innerText);
+            }
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{% url 'checkout_selection' %}";
+            form.innerHTML = `
+                <input type="hidden" name="csrfmiddlewaretoken" value="${document.querySelector('[name=csrfmiddlewaretoken]').value}">
+                ${selectedIds.map(id => `<input type="hidden" name="selected_items" value="${id}">`).join('')}
+                <input type="hidden" name="total_apres_reduction" value="${totalApresReduction}">
+            `;
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+    
+    // Initialiser les totaux
+    updateAllTotals();
+</script>
+
+<!-- Token CSRF caché pour les requêtes AJAX -->
+<input type="hidden" name="csrfmiddlewaretoken" value="{% csrf_token %}">
+{% endblock %}

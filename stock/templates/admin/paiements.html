@@ -1,0 +1,223 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0"><i class="fas fa-credit-card me-2 text-primary"></i> Liste des paiements</h5>
+                <p class="text-muted small mb-0 mt-1">Tous les paiements effectués sur la plateforme</p>
+            </div>
+            <div class="col-auto">
+                <span class="badge bg-primary rounded-pill px-3 py-2">{{ total_paiements }} paiements</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- RÉSUMÉ DES PAIEMENTS (STATISTIQUES) -->
+    <div class="card-body bg-light pt-3 pb-3 border-bottom">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-chart-line text-primary fa-lg"></i>
+                    <h4 class="mb-0 mt-1">{{ total_paiements }}</h4>
+                    <small class="text-muted">Total paiements</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-check-circle text-success fa-lg"></i>
+                    <h4 class="mb-0 mt-1 text-success">{{ total_paye_count }}</h4>
+                    <small class="text-muted">Paiements payés</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-file-invoice text-info fa-lg"></i>
+                    <h4 class="mb-0 mt-1 text-info">{{ total_factures }}</h4>
+                    <small class="text-muted">Factures générées</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- TOTAL ENCAISSÉ -->
+    <div class="card-body bg-light pt-0 pb-3">
+        <div class="row text-center">
+            <div class="col-md-6 mx-auto">
+                <div class="bg-white rounded-3 p-2 shadow-sm">
+                    <i class="fas fa-euro-sign text-success fa-lg"></i>
+                    <h4 class="mb-0 mt-1 text-success">{{ total_encaisse|floatformat:2 }} €</h4>
+                    <small class="text-muted">💰 Total encaissé</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 5%">ID</th>
+                        <th style="width: 20%">Utilisateur</th>
+                        <th style="width: 15%" class="text-end">Montant</th>
+                        <th style="width: 15%" class="text-center">Statut</th>
+                        <th style="width: 20%">Date</th>
+                        <th style="width: 15%" class="text-center">Facture</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in page_obj %}
+                    <tr class="{% if p.statut == 'paye' %}table-success{% elif p.statut == 'en_attente' %}table-warning{% endif %}">
+                        <td>
+                            <span class="badge bg-secondary rounded-pill">#{{ p.id }}</span>
+                        </a></a></a></a></td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <strong>{{ p.utilisateur.username }}</strong>
+                                <small class="text-muted">{{ p.utilisateur.email }}</small>
+                            </div>
+                        </a></a></a></a></td>
+                        <td class="text-end">
+                            <strong class="text-success">{{ p.montant|floatformat:2 }} €</strong>
+                        </a></a></a></a></td>
+                        <td class="text-center">
+                            {% if p.statut == 'paye' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i> Payé
+                                </span>
+                            {% elif p.statut == 'en_attente' %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i> En attente
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                    {{ p.get_statut_display }}
+                                </span>
+                            {% endif %}
+                        </a></a></a></a></td>
+                        <td>
+                            {{ p.date_paiement|date:"d/m/Y H:i" }}
+                        </a></a></a></a></td>
+                        <td class="text-center">
+                            {% if p.has_facture and p.facture_id %}
+                                <a href="{% url 'telecharger_facture' p.facture_id %}" 
+                                   class="btn btn-sm btn-danger rounded-pill" 
+                                   target="_blank"
+                                   title="Télécharger la facture">
+                                    <i class="fas fa-file-pdf me-1"></i> PDF
+                                </a>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                    <i class="fas fa-spinner fa-spin me-1"></i> Génération...
+                                </span>
+                            {% endif %}
+                        </a></a></a></a></td>
+                    </a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="fas fa-credit-card fa-4x text-muted mb-3 d-block"></i>
+                            <h5 class="text-muted">Aucun paiement enregistré</h5>
+                        </a></td>
+                    </a>?</a>?</a>?</a>?</a>?</a>
+                    {% endfor %}
+                </tbody>
+            </a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a>
+        </div>
+    </div>
+    
+    <!-- PAGINATION -->
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white border-top-0 pt-3 pb-3">
+        <nav aria-label="Navigation des paiements">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link rounded-pill me-1" href="?page=1">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link rounded-pill me-1" href="?page={{ page_obj.previous_page_number }}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link rounded-pill me-1" style="background: linear-gradient(135deg, #667eea, #764ba2); border: none;">
+                                {{ num }}
+                            </span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link rounded-pill me-1" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link rounded-pill me-1" href="?page={{ page_obj.next_page_number }}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link rounded-pill" href="?page={{ page_obj.paginator.num_pages }}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        <div class="text-center mt-2">
+            <small class="text-muted">
+                Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }} 
+                ({{ page_obj.paginator.count }} paiements au total)
+            </small>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .table td {
+        vertical-align: middle;
+    }
+    .badge {
+        font-weight: 500;
+        font-size: 0.75rem;
+    }
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(220,53,69,0.3);
+    }
+    .page-link {
+        color: #667eea;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease;
+    }
+    .page-link:hover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-color: #667eea;
+    }
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-color: #667eea;
+    }
+</style>
+{% endblock %}

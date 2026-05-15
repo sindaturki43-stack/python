@@ -1,0 +1,64 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h4 class="mb-0"><i class="fas fa-user-circle me-2 text-primary"></i> Mon profil</h4>
+                    <p class="text-muted small mt-1 mb-0">Vos informations personnelles</p>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'modifier_profil' %}" class="btn btn-outline-primary rounded-pill">
+                        <i class="fas fa-edit"></i> Modifier le profil
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Nom d'utilisateur</label>
+                    <p class="fw-bold">{{ request.user.username }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Email</label>
+                    <p class="fw-bold">{{ request.user.email }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Nom</label>
+                    <p class="fw-bold">{{ profil.nom }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Prénom</label>
+                    <p class="fw-bold">{{ profil.prenom }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">CIN</label>
+                    <p class="fw-bold">{{ profil.cin }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Téléphone</label>
+                    <p class="fw-bold">{{ profil.telephone|default:"Non renseigné" }}</p>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="text-muted small">Adresse</label>
+                    <p class="fw-bold">{{ profil.adresse|default:"Non renseignée" }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Secteur d'activité</label>
+                    <p class="fw-bold">{{ profil.get_secteur_display }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Type de produits</label>
+                    <p class="fw-bold">{{ profil.type_produit_affiche }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">Date d'inscription</label>
+                    <p class="fw-bold">{{ profil.date_inscription|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

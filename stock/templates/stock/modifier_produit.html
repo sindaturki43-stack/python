@@ -1,0 +1,40 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-modern p-4">
+            <h3 class="mb-4"><i class="fas fa-edit"></i> Modifier le produit</h3>
+            <hr>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Nom du produit</label>
+                    <input type="text" name="nom" class="form-control" value="{{ produit.nom }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Quantité</label>
+                    <input type="number" name="quantite" class="form-control" value="{{ produit.quantite }}" min="1" required>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Date d'achat</label>
+                        <input type="date" name="date_achat" class="form-control" value="{{ produit.date_achat|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Date d'expiration</label>
+                        <input type="date" name="date_expiration" class="form-control" value="{{ produit.date_expiration|date:'Y-m-d' }}" required>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'liste_produits' %}" class="btn btn-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-gradient">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

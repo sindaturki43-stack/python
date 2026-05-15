@@ -1,0 +1,65 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-4 pb-3">
+        <h4 class="mb-0"><i class="fas fa-user-edit me-2 text-primary"></i> Modifier mon profil</h4>
+        <p class="text-muted small mt-1 mb-0">Modifiez vos informations personnelles</p>
+    </div>
+    <div class="card-body p-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Nom</label>
+                    <input type="text" name="nom" class="form-control" value="{{ profil.nom|default:user.last_name }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Prénom</label>
+                    <input type="text" name="prenom" class="form-control" value="{{ profil.prenom|default:user.first_name }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">CIN</label>
+                    <input type="text" class="form-control" value="{{ profil.cin|default:'' }}" disabled readonly style="background-color: #e9ecef;">
+                    <small class="text-muted text-danger">Le CIN ne peut pas être modifié</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" disabled readonly style="background-color: #e9ecef;">
+                    <small class="text-muted text-danger">L'email ne peut pas être modifié</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Téléphone</label>
+                    <input type="tel" name="telephone" class="form-control" value="{{ profil.telephone|default:'' }}">
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label fw-bold">Adresse</label>
+                    <textarea name="adresse" class="form-control" rows="2">{{ profil.adresse|default:'' }}</textarea>
+                </div>
+                
+            </div>
+            <div class="alert alert-warning mt-3">
+                <i class="fas fa-info-circle"></i>
+                <strong>Note :</strong> Les champs CIN et Email ne peuvent pas être modifiés pour des raisons de sécurité.
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-save"></i> Enregistrer les modifications
+                </button>
+                <a href="{% url 'admin_mon_profil' %}" class="btn btn-secondary rounded-pill px-4">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

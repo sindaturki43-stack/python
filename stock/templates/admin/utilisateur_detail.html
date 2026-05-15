@@ -1,0 +1,38 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <h5><i class="fas fa-user"></i> Détails de {{ utilisateur.username }}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>ID:</strong> {{ utilisateur.id }}</p>
+                <p><strong>Nom:</strong> {{ utilisateur.username }}</p>
+                <p><strong>Email:</strong> {{ utilisateur.email }}</p>
+                <p><strong>Prénom:</strong> {{ utilisateur.first_name }}</p>
+                <p><strong>Nom:</strong> {{ utilisateur.last_name }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Staff:</strong> {% if utilisateur.is_staff %}Oui{% else %}Non{% endif %}</p>
+                <p><strong>Superuser:</strong> {% if utilisateur.is_superuser %}Oui{% else %}Non{% endif %}</p>
+                <p><strong>Date inscription:</strong> {{ utilisateur.date_joined|date:"d/m/Y H:i" }}</p>
+                <p><strong>Dernière connexion:</strong> {{ utilisateur.last_login|date:"d/m/Y H:i" }}</p>
+            </div>
+        </div>
+        
+        <h5 class="mt-4">Produits de {{ utilisateur.username }}</h5>
+        <table class="table table-sm">
+            <thead><tr><th>Produit</th><th>Quantité</th><th>Expiration</th></tr></thead>
+            <tbody>
+                {% for p in produits %}
+                <tr><td>{{ p.nom }}</td><td>{{ p.quantite }}</td><td>{{ p.date_expiration|date:"d/m/Y" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="3">Aucun produit</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

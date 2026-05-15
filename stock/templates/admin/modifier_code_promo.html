@@ -1,0 +1,112 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0"><i class="fas fa-edit me-2 text-warning"></i> Modifier le code promo</h5>
+                <p class="text-muted small mb-0 mt-1">Modifiez les informations du code de réduction</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Code promo *</label>
+                    <input type="text" name="code" class="form-control" required 
+                           value="{{ code_promo.code }}" style="text-transform: uppercase;">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Type de réduction *</label>
+                    <select name="type_reduction" class="form-select" required>
+                        <option value="pourcentage" {% if code_promo.type_reduction == 'pourcentage' %}selected{% endif %}>Pourcentage (%)</option>
+                        <option value="fixe" {% if code_promo.type_reduction == 'fixe' %}selected{% endif %}>Montant fixe (€)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Valeur de réduction *</label>
+                    <input type="number" name="valeur_reduction" class="form-control" required 
+                           step="0.01" value="{{ code_promo.valeur_reduction }}">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea name="description" class="form-control" rows="2">{{ code_promo.description|default:'' }}</textarea>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Date de début *</label>
+                    <input type="datetime-local" name="date_debut" class="form-control" required value="{{ date_debut }}">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Date de fin *</label>
+                    <input type="datetime-local" name="date_fin" class="form-control" required value="{{ date_fin }}">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Montant minimum d'achat</label>
+                    <input type="number" name="montant_minimum" class="form-control" 
+                           step="0.01" value="{{ code_promo.montant_minimum|default:'' }}">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Réduction maximale (€)</label>
+                    <input type="number" name="montant_maximum_reduction" class="form-control" 
+                           step="0.01" value="{{ code_promo.montant_maximum_reduction|default:'' }}">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Nombre max d'utilisations</label>
+                    <input type="number" name="utilisation_max" class="form-control" 
+                           value="{{ code_promo.utilisation_max }}" min="1" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Max par utilisateur</label>
+                    <input type="number" name="utilisation_par_utilisateur" class="form-control" 
+                           value="{{ code_promo.utilisation_par_utilisateur }}" min="1" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" name="premier_achat" class="form-check-input" id="premierAchat"
+                               {% if code_promo.premier_achat %}checked{% endif %}>
+                        <label class="form-check-label" for="premierAchat">
+                            🔒 Uniquement pour le premier achat
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="text-end">
+                <a href="{% url 'admin_codes_promo' %}" class="btn btn-secondary rounded-pill px-4">
+                    <i class="fas fa-times me-1"></i> Annuler
+                </a>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-save me-1"></i> Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

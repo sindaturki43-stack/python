@@ -1,0 +1,486 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-gradient-primary text-white py-4">
+            <div class="d-flex align-items-center">
+                <div class="icon-circle bg-white bg-opacity-25 me-3">
+                    <i class="fas fa-chart-line fa-2x text-white"></i>
+                </div>
+                <div>
+                    <h4 class="mb-0 fw-bold">Statistiques générales</h4>
+                    <p class="mb-0 opacity-75 small">Analyse de vos stocks et performances</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <!-- Cartes de statistiques modernes -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="stat-card bg-gradient-info">
+                        <div class="stat-icon">
+                            <i class="fas fa-boxes fa-3x"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value">{{ total_produits }}</h3>
+                            <p class="stat-label">Total produits</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-database me-1"></i> en stock
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-gradient-success">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle fa-3x"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value">{{ produits_valides }}</h3>
+                            <p class="stat-label">Produits valides</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-calendar-check me-1"></i> bon état
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-gradient-warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-hourglass-half fa-3x"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value">{{ produits_proches }}</h3>
+                            <p class="stat-label">Bientôt expirés</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-clock me-1"></i> attention
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-gradient-danger">
+                        <div class="stat-icon">
+                            <i class="fas fa-skull-crossbones fa-3x"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value">{{ produits_expires }}</h3>
+                            <p class="stat-label">Produits expirés</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-trash me-1"></i> à éliminer
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Deuxième ligne de stats -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0 fw-bold">
+                                    <i class="fas fa-chart-simple text-danger me-2"></i>Taux de gaspillage
+                                </h5>
+                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                    {{ taux_gaspillage|floatformat:1 }}%
+                                </span>
+                            </div>
+                            <div class="progress gaspillage-progress mb-2" style="height: 25px;">
+                                <div class="progress-bar bg-danger rounded-pill" 
+                                     style="width: {{ taux_gaspillage }}%">
+                                    <span class="fw-bold">{{ taux_gaspillage|floatformat:1 }}%</span>
+                                </div>
+                            </div>
+                            <p class="text-muted small mt-3 mb-0">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Pourcentage de produits perdus par rapport au total
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <h5 class="mb-3 fw-bold">
+                                <i class="fas fa-chart-pie text-primary me-2"></i>Répartition des stocks
+                            </h5>
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <canvas id="statsChart" width="200" height="200"></canvas>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="legend-items">
+                                        <div class="legend-item">
+                                            <span class="legend-color bg-success"></span>
+                                            <span>Valides <strong>{{ produits_valides }}</strong></span>
+                                        </div>
+                                        <div class="legend-item mt-2">
+                                            <span class="legend-color bg-warning"></span>
+                                            <span>Bientôt expirés <strong>{{ produits_proches }}</strong></span>
+                                        </div>
+                                        <div class="legend-item mt-2">
+                                            <span class="legend-color bg-danger"></span>
+                                            <span>Expirés <strong>{{ produits_expires }}</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section Catégories -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-12">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-white border-0 pt-4 px-4">
+                            <h5 class="fw-bold">
+                                <i class="fas fa-tags text-info me-2"></i>Répartition par catégorie
+                            </h5>
+                            <p class="text-muted small mb-0">Distribution des produits par catégorie</p>
+                        </div>
+                        <div class="card-body p-4">
+                            {% if categories_data %}
+                                <div class="row g-4">
+                                    <!-- Graphique en barres horizontal pour les catégories -->
+                                    <div class="col-lg-7">
+                                        <div class="categories-chart-container">
+                                            <h6 class="mb-3 text-muted">
+                                                <i class="fas fa-chart-bar me-1"></i> Classement par quantité
+                                            </h6>
+                                            {% for cat in categories_data %}
+                                            <div class="category-item mb-3">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="category-name">
+                                                        <i class="fas fa-folder-open text-primary me-2"></i>{{ cat.nom }}
+                                                    </span>
+                                                    <span class="category-count-badge">
+                                                        {{ cat.count }} produit{% if cat.count > 1 %}s{% endif %}
+                                                    </span>
+                                                </div>
+                                                <div class="progress category-progress" style="height: 10px;">
+                                                    <div class="progress-bar category-progress-bar" 
+                                                         style="width: {% widthratio cat.count total_produits 100 %}%; 
+                                                                background: linear-gradient(90deg, {{ cat.color|default:'#667eea' }} 0%, {{ cat.color_end|default:'#764ba2' }} 100%);">
+                                                    </div>
+                                                </div>
+                                                <div class="text-end mt-1">
+                                                    <small class="text-muted">
+                                                        {% widthratio cat.count total_produits 100 %}% du total
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Graphique en camembert pour les catégories -->
+                                    <div class="col-lg-5">
+                                        <div class="text-center">
+                                            <h6 class="mb-3 text-muted">
+                                                <i class="fas fa-chart-pie me-1"></i> Vue d'ensemble
+                                            </h6>
+                                            <canvas id="categoriesChart" width="250" height="250"></canvas>
+                                            <div class="categories-legend mt-3">
+                                                {% for cat in categories_data %}
+                                                <div class="legend-dot-item d-inline-block me-3 mb-2">
+                                                    <span class="legend-dot" style="background: {{ cat.color|default:'#667eea' }}"></span>
+                                                    <small>{{ cat.nom }}</small>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-chart-simple fa-3x text-muted mb-3 opacity-25"></i>
+                                    <p class="text-muted mb-0">Aucune donnée de catégorie disponible</p>
+                                    <small class="text-muted">Ajoutez des produits avec des catégories pour voir les statistiques</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section Alertes (optionnelle) -->
+            {% if alertes %}
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>Produits bientôt expirés
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        {% for produit in alertes %}
+                        <div class="col-md-4 col-lg-3">
+                            <div class="alert-card">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <i class="fas fa-box text-warning me-2"></i>
+                                        <strong>{{ produit.nom }}</strong>
+                                    </div>
+                                    <span class="badge bg-warning rounded-pill">{{ produit.quantite }}x</span>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    <i class="far fa-calendar-alt me-1"></i>
+                                    Expire le {{ produit.date_expiration|date:"d/m/Y" }}
+                                </small>
+                                <small class="text-danger">
+                                    <i class="fas fa-clock me-1"></i>
+                                    J-{{ produit.jours_restants }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .stat-card {
+        border-radius: 20px;
+        padding: 20px;
+        color: white;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        min-height: 160px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+    
+    .stat-card .stat-icon {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        opacity: 0.3;
+    }
+    
+    .stat-card .stat-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .stat-card .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .stat-card .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-bottom: 0;
+    }
+    
+    .stat-card .stat-trend {
+        font-size: 0.75rem;
+        opacity: 0.7;
+        margin-top: 8px;
+    }
+    
+    .gaspillage-progress .progress-bar {
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 25px;
+    }
+    
+    .legend-items {
+        padding: 10px 0;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+    
+    .category-item {
+        padding: 5px 0;
+    }
+    
+    .category-name {
+        font-weight: 500;
+        color: #2c3e50;
+        font-size: 0.9rem;
+    }
+    
+    .category-count-badge {
+        background: #e9ecef;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .category-progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .category-progress-bar {
+        border-radius: 10px;
+        transition: width 1s ease;
+    }
+    
+    .alert-card {
+        background: #fff9e6;
+        border-left: 4px solid #ffc107;
+        border-radius: 12px;
+        padding: 12px 15px;
+        transition: all 0.2s ease;
+    }
+    
+    .alert-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .categories-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .legend-dot-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .icon-circle {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Graphique pour la répartition des stocks
+    const ctx = document.getElementById('statsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Valides', 'Bientôt expirés', 'Expirés'],
+            datasets: [{
+                data: [{{ produits_valides }}, {{ produits_proches }}, {{ produits_expires }}],
+                backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: '60%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.label}: ${context.raw} produits`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    {% if categories_data %}
+    // Graphique pour les catégories
+    const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+    const categoriesLabels = [{% for cat in categories_data %}'{{ cat.nom }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const categoriesData = [{% for cat in categories_data %}{{ cat.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const categoriesColors = ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#6c5ce7', '#00cec9', '#e17055'];
+    
+    new Chart(categoriesCtx, {
+        type: 'pie',
+        data: {
+            labels: categoriesLabels,
+            datasets: [{
+                data: categoriesData,
+                backgroundColor: categoriesColors.slice(0, categoriesLabels.length),
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = categoriesData.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.raw / total) * 100).toFixed(1);
+                            return `${context.label}: ${context.raw} produits (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}

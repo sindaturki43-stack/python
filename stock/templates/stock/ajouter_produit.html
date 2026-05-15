@@ -1,0 +1,222 @@
+{% extends 'stock/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4><i class="fas fa-plus-circle"></i> Ajouter un produit</h4>
+            <p class="mb-0">Remplissez les informations ci-dessous. Le paiement sera demandé ensuite.</p>
+        </div>
+        <div class="card-body">
+            <form method="post" id="produitForm">
+                {% csrf_token %}
+                <div class="row">
+                    <!-- Nom du produit -->
+                    <div class="col-md-6 mb-3">
+                        <label>Nom du produit</label>
+                        <input type="text" name="nom" class="form-control" required>
+                    </div>
+                    
+                    <!-- Quantite -->
+                    <div class="col-md-6 mb-3">
+                        <label>Quantite</label>
+                        <input type="number" name="quantite" id="quantite" class="form-control" value="1" min="1" required>
+                    </div>
+                    
+                    <!-- Categorie avec le bon format de prix -->
+                    <div class="col-md-6 mb-3">
+                        <label>Categorie</label>
+                        <select name="categorie" id="categorie" class="form-select" required>
+                            <option value="">Selectionnez une categorie</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" data-prix="{{ cat.prix_par_jour|stringformat:'f' }}">
+                                {{ cat.get_categorie_display }} - {{ cat.prix_par_jour }}€/jour/unite
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Le prix depend de la categorie et de la duree de stockage</small>
+                    </div>
+                    
+                    <!-- Duree de stockage -->
+                    <div class="col-md-6 mb-3">
+                        <label>Duree de stockage</label>
+                        <select name="duree_type" id="duree_type" class="form-select">
+                            <option value="jours">Nombre de jours personnalise</option>
+                            <option value="semaine">1 semaine (7 jours)</option>
+                            <option value="mois">1 mois (30 jours)</option>
+                            <option value="3mois">3 mois (90 jours)</option>
+                            <option value="6mois">6 mois (180 jours)</option>
+                            <option value="an">1 an (365 jours)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Nombre de jours personnalise -->
+                    <div class="col-md-6 mb-3" id="jours_perso_div">
+                        <label>Nombre de jours</label>
+                        <input type="number" name="duree_jours" id="duree_jours" class="form-control" value="30" min="1" max="730">
+                        <small class="text-muted">Entrez le nombre de jours de stockage souhaite</small>
+                    </div>
+                    
+                    <!-- Date d'achat -->
+                    <div class="col-md-6 mb-3">
+                        <label>Date d'achat</label>
+                        <input type="date" name="date_achat" id="date_achat" class="form-control" required>
+                    </div>
+                    
+                    <!-- Date d'expiration (calculee) -->
+                    <div class="col-md-6 mb-3">
+                        <label>Date d'expiration (calculee)</label>
+                        <input type="date" name="date_expiration" id="date_expiration" class="form-control" readonly style="background-color: #f8f9fa;">
+                        <small class="text-muted">Calculee automatiquement selon la duree choisie</small>
+                    </div>
+                </div>
+                
+                <!-- RECAPITULATIF DU PRIX -->
+                <div class="alert alert-info mt-3" id="price-preview" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Apercu du prix :</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span id="price-detail"></span>
+                        </div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>💰 Total a payer :</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <strong class="text-success" id="total-price" style="font-size: 20px;">0.00 €</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg">Ajouter au panier</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-lg">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculerDateExpiration() {
+        var dateAchat = document.getElementById('date_achat').value;
+        var dureeType = document.getElementById('duree_type').value;
+        var dureeJours = parseInt(document.getElementById('duree_jours').value) || 0;
+        var dateExpirationField = document.getElementById('date_expiration');
+        
+        if (!dateAchat) {
+            dateExpirationField.value = '';
+            return;
+        }
+        
+        var dateAchatObj = new Date(dateAchat);
+        var jours = 0;
+        
+        if (dureeType === 'jours') {
+            jours = dureeJours;
+        } else if (dureeType === 'semaine') {
+            jours = 7;
+        } else if (dureeType === 'mois') {
+            jours = 30;
+        } else if (dureeType === '3mois') {
+            jours = 90;
+        } else if (dureeType === '6mois') {
+            jours = 180;
+        } else if (dureeType === 'an') {
+            jours = 365;
+        }
+        
+        var dateExpirationObj = new Date(dateAchatObj);
+        dateExpirationObj.setDate(dateExpirationObj.getDate() + jours);
+        
+        var annee = dateExpirationObj.getFullYear();
+        var mois = String(dateExpirationObj.getMonth() + 1).padStart(2, '0');
+        var jour = String(dateExpirationObj.getDate()).padStart(2, '0');
+        
+        dateExpirationField.value = annee + '-' + mois + '-' + jour;
+        
+        calculerPrix();
+    }
+    
+    function calculerPrix() {
+        var selectCategorie = document.getElementById('categorie');
+        var quantite = parseInt(document.getElementById('quantite').value) || 0;
+        var dateAchat = document.getElementById('date_achat').value;
+        var dateExpiration = document.getElementById('date_expiration').value;
+        var pricePreview = document.getElementById('price-preview');
+        var priceDetail = document.getElementById('price-detail');
+        var totalPriceSpan = document.getElementById('total-price');
+        
+        if (!selectCategorie.value || !dateAchat || !dateExpiration || quantite <= 0) {
+            pricePreview.style.display = 'none';
+            return;
+        }
+        
+        // Récupérer le prix depuis l'attribut data-prix
+        var selectedOption = selectCategorie.options[selectCategorie.selectedIndex];
+        var prixParJour = parseFloat(selectedOption.getAttribute('data-prix'));
+        var categorieTexte = selectedOption.text;
+        var categorieNom = categorieTexte.split(' - ')[0];
+        
+        var date1 = new Date(dateAchat);
+        var date2 = new Date(dateExpiration);
+        
+        if (date2 <= date1) {
+            priceDetail.innerHTML = '⚠️ La date d expiration doit etre apres la date d achat';
+            totalPriceSpan.innerHTML = '0.00 €';
+            pricePreview.style.display = 'block';
+            return;
+        }
+        
+        var diffTime = Math.abs(date2 - date1);
+        var diffJours = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        var prixTotal = quantite * prixParJour * diffJours;
+        var prixSemaine = quantite * prixParJour * 7;
+        var prixMois = quantite * prixParJour * 30;
+        
+        priceDetail.innerHTML = categorieNom + ' x ' + quantite + ' unite(s)<br>' +
+            '📅 Duree: ' + diffJours + ' jours<br>' +
+            '💰 Prix/jour: ' + prixParJour.toFixed(2) + '€ | Semaine: ' + prixSemaine.toFixed(2) + '€ | Mois: ' + prixMois.toFixed(2) + '€';
+        
+        totalPriceSpan.innerHTML = prixTotal.toFixed(2) + ' €';
+        pricePreview.style.display = 'block';
+    }
+    
+    // Afficher/masquer le champ jours personnalises
+    document.getElementById('duree_type').addEventListener('change', function() {
+        var joursPersoDiv = document.getElementById('jours_perso_div');
+        if (this.value === 'jours') {
+            joursPersoDiv.style.display = 'block';
+        } else {
+            joursPersoDiv.style.display = 'none';
+            calculerDateExpiration();
+        }
+    });
+    
+    document.getElementById('categorie').addEventListener('change', calculerPrix);
+    document.getElementById('quantite').addEventListener('input', calculerPrix);
+    document.getElementById('date_achat').addEventListener('change', calculerDateExpiration);
+    document.getElementById('duree_type').addEventListener('change', calculerDateExpiration);
+    document.getElementById('duree_jours').addEventListener('input', calculerDateExpiration);
+    
+    calculerPrix();
+</script>
+
+<style>
+    #price-preview {
+        background: #e8f5e9;
+        border-left: 5px solid #4caf50;
+        border-radius: 12px;
+    }
+    select:focus, input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25);
+    }
+    #date_expiration {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

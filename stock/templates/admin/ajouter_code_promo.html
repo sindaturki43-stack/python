@@ -1,0 +1,132 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0"><i class="fas fa-plus-circle me-2 text-primary"></i> Nouveau code promo</h5>
+                <p class="text-muted small mb-0 mt-1">Créez un nouveau code de réduction</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Code promo *</label>
+                    <input type="text" name="code" class="form-control" required 
+                           placeholder="EX: BIENVENUE2025" style="text-transform: uppercase;">
+                    <small class="text-muted">Le code sera automatiquement mis en majuscules</small>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Type de réduction *</label>
+                    <select name="type_reduction" class="form-select" required>
+                        <option value="pourcentage">Pourcentage (%)</option>
+                        <option value="fixe">Montant fixe (€)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Valeur de réduction *</label>
+                    <input type="number" name="valeur_reduction" class="form-control" required 
+                           step="0.01" placeholder="10 ou 20.00">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea name="description" class="form-control" rows="2" 
+                              placeholder="Description du code promo..."></textarea>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Date de début *</label>
+                    <input type="datetime-local" name="date_debut" class="form-control" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Date de fin *</label>
+                    <input type="datetime-local" name="date_fin" class="form-control" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Montant minimum d'achat</label>
+                    <input type="number" name="montant_minimum" class="form-control" 
+                           step="0.01" placeholder="Laisser vide si aucun minimum">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Réduction maximale (€)</label>
+                    <input type="number" name="montant_maximum_reduction" class="form-control" 
+                           step="0.01" placeholder="Laisser vide si aucune limite">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Nombre max d'utilisations</label>
+                    <input type="number" name="utilisation_max" class="form-control" 
+                           value="1" min="1" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Max par utilisateur</label>
+                    <input type="number" name="utilisation_par_utilisateur" class="form-control" 
+                           value="1" min="1" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" name="premier_achat" class="form-check-input" id="premierAchat">
+                        <label class="form-check-label" for="premierAchat">
+                            🔒 Uniquement pour le premier achat
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="text-end">
+                <a href="{% url 'admin_codes_promo' %}" class="btn btn-secondary rounded-pill px-4">
+                    <i class="fas fa-times me-1"></i> Annuler
+                </a>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-save me-1"></i> Créer le code promo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Mettre le code en majuscules
+    document.querySelector('input[name="code"]').addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+    
+    // Suggérer une date par défaut
+    const now = new Date();
+    const debut = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const fin = new Date(now.getTime() + 30*24*60*60*1000 - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    
+    if (!document.querySelector('input[name="date_debut"]').value) {
+        document.querySelector('input[name="date_debut"]').value = debut;
+    }
+    if (!document.querySelector('input[name="date_fin"]').value) {
+        document.querySelector('input[name="date_fin"]').value = fin;
+    }
+</script>
+{% endblock %}
